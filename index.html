@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal Challenge · FINCB 8356</title>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<style>
+  :root { --navy:#2E3D52; --terra:#B5552D; --ink:#1F2328; --mute:#6B7079; --rule:#C9CDD2; --hl:#F4E3DA;
+          --hlnavy:#E3E8EF; --gray:#F2F2F2; --ok:#009E73; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif; color:var(--ink); background:#eef0f3; }
+  .app { max-width:1240px; margin:0 auto; padding:18px 20px 60px; }
+  h1 { font-family: Newsreader, Georgia, serif; color:var(--navy); margin:4px 0 2px; font-size:30px; }
+  h2 { font-family: Newsreader, Georgia, serif; color:var(--navy); font-size:21px; margin:2px 0 8px; }
+  .sub { color:var(--mute); margin-bottom:14px; }
+  .box { background:#fff; border-radius:10px; padding:14px 16px; box-shadow:0 1px 4px #0001; margin-bottom:14px; }
+  .help { font-size:14px; line-height:1.45; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input, select, textarea { font:inherit; font-size:13.5px; padding:4px 6px; border:1px solid var(--rule); border-radius:4px; width:100%; background:#FFFBEA; }
+  textarea { resize:vertical; min-height:34px; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--navy); }
+  button, .btn { font:inherit; font-size:14px; padding:8px 14px; border-radius:6px; border:0; cursor:pointer; background:var(--hlnavy); color:var(--navy); font-weight:bold; text-decoration:none; display:inline-block; }
+  button.main { background:var(--navy); color:#fff; }
+  .lab { font-weight:bold; font-size:14px; }
+  .hint { color:var(--mute); font-size:12.5px; font-style:italic; margin:1px 0 4px; }
+  /* one-value fields: label | value | source | explanation */
+  .f { display:grid; grid-template-columns: 230px 110px 1fr 1.3fr; gap:8px; align-items:start; padding:8px 0; border-top:1px solid #eee; }
+  .f:first-of-type { border-top:0; }
+  .f .unit { font-size:11.5px; color:var(--mute); margin-top:2px; }
+  .colh { display:grid; grid-template-columns: 230px 110px 1fr 1.3fr; gap:8px; font-size:12px; color:var(--mute); font-weight:bold; text-transform:uppercase; letter-spacing:.03em; }
+  table.in { border-collapse:collapse; width:100%; font-size:13px; }
+  table.in th { text-align:left; font-size:12px; color:var(--mute); padding:3px 4px; border-bottom:1px solid var(--rule); }
+  table.in td { padding:3px 4px; vertical-align:top; }
+  .gridwrap { overflow-x:auto; }
+  table.grid { border-collapse:collapse; font-size:12.5px; }
+  table.grid th, table.grid td { padding:2px 3px; text-align:center; }
+  table.grid th:first-child, table.grid td:first-child { text-align:left; white-space:nowrap; font-weight:bold; padding-right:8px; }
+  table.grid input, table.grid select { width:64px; padding:3px 2px; text-align:right; font-size:12.5px; }
+  table.grid input:disabled { background:#eceef1; border-color:#e0e2e6; }
+  table.grid input.bad { background:#f9d6d6; border-color:#b00020; }
+  table.grid select { text-align:left; width:70px; }
+  .calc { font-weight:bold; color:var(--navy); }
+  .checks li { margin:3px 0; font-size:14px; }
+  .err { color:#b00020; } .warn { color:var(--terra); } .okmsg { color:var(--ok); font-weight:bold; }
+  .intro { font-size:15px; line-height:1.5; border-left:5px solid var(--terra); }
+  .intro h2 { margin-bottom:4px; } .intro p { margin:6px 0; } .intro ul { margin:4px 0 0 0; padding-left:20px; }
+  table.terms { border-collapse:collapse; width:100%; font-size:13.5px; margin-top:6px; }
+  table.terms th { text-align:left; background:var(--gray); border-bottom:1.5px solid var(--ink); padding:4px 8px; }
+  table.terms td { border-bottom:1px solid #ddd; padding:5px 8px; vertical-align:top; }
+  table.terms td.q { font-style:italic; color:#3b3f45; width:46%; } table.terms td.t { font-weight:bold; width:16%; white-space:nowrap; }
+  #tlbox { position:sticky; top:0; z-index:20; }
+  #tlbox.stuck { box-shadow:0 4px 14px #0003; border-radius:0 0 10px 10px; padding:6px 16px 4px; }
+  #tlbox.stuck .tlgiven { display:none; }
+  #tlbox.stuck h2 { font-size:15px; margin:0; }
+  #tlbox.stuck .tlsvg { max-height:210px; }
+  #tlbox.min .tlsvg, #tlbox.min .tlgiven { display:none; }
+  #tlbox .tlhead { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  #tlToggle { font-size:12.5px; padding:4px 10px; }
+  .tlsvg text { font-family: Charter, Georgia, serif; }
+  table.s1 th { text-align:center; } table.s1 td { text-align:center; } table.s1 td:first-child { text-align:left; white-space:nowrap; }
+  table.s1 input { width:90px; text-align:center; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #key { display:none; }
+  /* ---------- the instructions document (screen preview + print) ---------- */
+  #docwrap h2.pv { margin-top:20px; }
+  .page { width:11in; min-height:8.5in; background:#fff; margin:0 auto 18px; box-shadow:0 2px 10px #0002; padding:0.5in 0.6in;
+          font-size:13.5px; line-height:1.42; position:relative; }
+  .page::before { content:""; position:absolute; top:0; left:0; right:0; height:5px; background:var(--navy); }
+  .page table.terms { font-size:12px; }
+  .page h3 { font-family: Newsreader, Georgia, serif; font-size:24px; color:var(--navy); margin:0 0 10px; padding-bottom:5px; border-bottom:1.5px solid var(--navy); }
+  .page h4 { color:var(--navy); margin:14px 0 5px; font-size:15px; }
+  .page .tag { position:absolute; top:0.2in; right:0.6in; font-size:11px; color:var(--navy); font-weight:bold; }
+  .page a { color:#1a4fa0; text-decoration:underline; word-break:break-all; }
+  table.d { border-collapse:collapse; width:100%; font-size:12.5px; margin:4px 0 8px; }
+  table.d th { text-align:left; border-bottom:1.5px solid var(--ink); padding:3px 6px; background:var(--gray); }
+  table.d td { border-bottom:1px solid #ddd; padding:4px 6px; vertical-align:top; }
+  table.d td.r, table.d th.r { text-align:right; white-space:nowrap; }
+  table.d .src { width:30%; } table.d .exp { width:36%; }
+  table.tl { border-collapse:collapse; font-size:11px; width:100%; }
+  table.tl th, table.tl td { border:1px solid #ccc; padding:2px 3px; text-align:right; }
+  table.tl th:first-child, table.tl td:first-child { text-align:left; white-space:nowrap; background:var(--gray); }
+  .callout { border:1.5px solid var(--terra); padding:8px 12px; margin:10px 0; }
+  .q { margin:10px 0; } .q b { color:var(--navy); }
+  .cover h1 { font-size:30px; margin:0.15in 0 4px; }
+  .page.cover { font-size:13px; line-height:1.38; } .page.cover h4 { margin:10px 0 4px; }
+  @media print {
+    @page { size: 11in 8.5in; margin:0; }
+    body { background:#fff; }
+    .noprint { display:none !important; }
+    .app { max-width:none; padding:0; margin:0; }
+    .page { margin:0; box-shadow:none; break-after:page; page-break-after:always; min-height:auto; }
+    #docwrap h2.pv { display:none; }
+    .page table.terms { font-size:11px; } .page table.terms td, .page table.terms th { padding:3px 6px; }
+    .page .tlsvg { max-height:2.9in; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="noprint">
+  <h1>Deal Challenge</h1>
+  <div class="sub">FINCB 8356 Financing Innovation in Healthcare · Build a licensing case from a real 8-K for another team to solve</div>
+
+  <div class="box row">
+    <label style="width:200px"><span class="lab">Learning team</span><input data-p="team" placeholder="e.g. Team 3"></label>
+    <label style="width:430px"><span class="lab">Deal</span><select data-p="deal" id="dealSel"></select></label>
+    <div id="k8link" style="font-size:13.5px"></div>
+  </div>
+  <div class="box row">
+    <button id="bSave">Save your current entries</button>
+    <label class="btn" style="width:auto">Upload your previous entries<input type="file" id="fLoad" accept=".txt,.json,text/plain" style="display:none"></label>
+    <button id="bClear">Clear your entries</button>
+    <span class="hint" style="font-size:13px">Your entries stay in this browser. Save them to a text file to keep a copy or move to another computer.</span>
+  </div>
+  <div class="box row">
+    <button class="main" id="bPdf">Download PDF</button>
+    <button class="main" id="bXlsx">Download Excel template</button>
+    <button id="bDemo">Load the Case 3 example</button>
+    <a href="#checksbox" id="checkCount" style="font-size:14px;font-weight:bold;margin-left:6px"></a>
+  </div>
+  <div id="tlsentinel"></div>
+  <div class="box" id="tlbox"></div>
+  <div class="box intro" id="termsbox"></div>
+
+  <div class="box help">
+    <b>How it works.</b> Pick your deal, open its 8-K, and fill in every yellow box below. For each number give
+    a <b>Source</b> (a quote from the 8-K, a full link starting with <code>https://</code>, or the AI tool and your prompt, as the
+    syllabus AI policy requires) and an <b>Explanation</b> (why this number). The hints say where to look; they never give the number.
+    <ol style="margin:6px 0 2px 18px;padding:0">
+      <li>Fill in the boxes. The <b>Checks</b> panel lists what is still missing or unclear.</li>
+      <li>Scroll down to read the <b>instructions</b> the other team will get. They must be able to solve your case from them alone:
+          make sure every step is clear and every link opens.</li>
+      <li><b>Download PDF</b> (Chrome: Save as PDF) and <b>Download Excel template</b>, then <b>Save your current entries</b> (a text file). Submit all three on Canvas.</li>
+    </ol>
+    Your entries are saved in this browser only. Nothing is sent anywhere. Use <b>Save your current entries</b> to keep a copy in a text file, and <b>Upload your previous entries</b> to fill the page in again from that file (on any computer).
+  </div>
+
+
+
+  <div class="box" id="step1"></div>
+  <div class="box" id="secA"></div>
+  <div class="box" id="step3"></div>
+  <div class="box" id="step4"></div>
+  <div class="box" id="step5"></div>
+  <div class="box" id="secC"></div>
+  <div class="box" id="secG"></div>
+  <div class="box" id="checksbox"><h2>Checks</h2><div class="hint" style="font-size:13.5px">What the solving team would still be missing. Fix every red line before you download.</div><ul class="checks" id="checks"></ul></div>
+  <div class="box" id="key"></div>
+ </div>
+
+ <div id="docwrap"></div>
+ <pre id="selftest" class="noprint" style="display:none"></pre>
+</div>
+
+<script>
+"use strict";
+/* ============================================================ setup */
+const N = 25;                       // years 0..24
+const R = 0.12;                     // discount rate, given
+const PPESS = 0.5;                  // probability of the pessimistic case, given
+const MARGIN = 40;                  // profit margin (% of revenue, before royalties), given
+const PESS_SALES = 0.5;             // pessimistic case: revenue (so royalties) and the sales milestone are halved
+/* launch curve: revenue in each sales year as a share of peak sales (course assumption: peak in the 6th year, no loss of exclusivity inside the window) */
+const SALES_CURVE = [0.15, 0.35, 0.60, 0.80, 0.95, 1.00, 1.00];
+const PHASES = ["Pre", "Ph1", "Ph2", "Ph3", "Filing", "Market"];
+const PH_NAME = { Pre: "Preclinical", Ph1: "Phase 1", Ph2: "Phase 2", Ph3: "Phase 3", Filing: "filing and manufacturing preparation", Market: "Market" };
+const DEFAULT_DUR = { Pre: 2, Ph1: 2, Ph2: 2, Ph3: 3, Filing: 1 };   // course defaults (years)
+const MKT_YEARS = 7;
+const MS_EVENTS = [["Ph1", "Start of Phase 1", "Ph1"], ["Ph2", "Start of Phase 2", "Ph2"], ["Ph3", "Start of Phase 3", "Ph3"],
+                   ["Appr", "Approval", "Market"]];   // development milestones + one regulatory amount at approval; sales milestones: see salesMsOf()   // [key, label, paid in the first year of this phase]                                                   // years of sales modeled after approval
+const RATE_OF = { Pre: "p01", Ph1: "p12", Ph2: "p23", Ph3: "p3f", Filing: "pfa" };   // leaving this phase
+const KEY = "deal-challenge-2027-v1";
+
+/* The deals. Instructor-set: the intro text, the stage at signing (Year 0) and how many years each remaining phase
+   lasts (the stage's own entry = years left in it, counting Year 0). Market runs from launch to the last year. */
+const DEALS = [
+  { id: "alector", name: "Genentech ← Alector (AL050, brain-penetrant GCase)", licensee: "Genentech", licensor: "Alector",
+    k8: "https://www.sec.gov/Archives/edgar/data/1653087/000119312526413090/alec-20260930.htm", y0: 2026,
+    tech: "AL050 is an engineered version of the enzyme glucocerebrosidase (GCase), attached to Alector's brain carrier so it can cross the blood-brain barrier. " +
+          "Low GCase activity, most pronounced in people who carry GBA1 mutations, is a driver of Parkinson's disease, and no approved therapy replaces the enzyme. " +
+          "Alector licensed the worldwide rights to Genentech (Roche).",
+    stage: "Pre", disease: "Parkinson's disease",
+    signed: "September 30, 2026", filed: "October 5, 2026", upfront: 100, msTotal: 1170,
+    terms: [
+      ["Rights", "Alector is granting Genentech exclusive worldwide rights to develop and commercialize Alector’s AL050 program",
+       "Genentech is the licensee and Alector the licensor. The territory is the whole world."],
+      ["Who pays for development", "Genentech will be responsible for development, regulatory, manufacturing, and commercialization of the GCase Candidates",
+       "Every R&D cost (Step 5) is Genentech's. Alector pays none."],
+      ["Upfront", "Alector will receive a $100 million upfront payment from Genentech",
+       "Given: $100m in Year 0. Nothing to enter."],
+      ["Milestones", "up to an additional $1.17 billion in development, regulatory, and commercial success-related milestone payments",
+       "Only the total is disclosed. You put amounts on the start of each phase and on approval (Step 2); the rest of the $1,170m is the sales milestone, paid the first year sales reach your peak."],
+      ["Royalties", "tiered royalties on a specified percentage of net sales of the GCase Candidates at rates ranging from single-digit to double-digit percentages",
+       "Only a range. You choose one royalty rate on net sales (Step 2)."],
+      ["Royalty term", "will continue in effect unless terminated by either party pursuant to its terms",
+       "No royalty term is disclosed. We model royalties for the same 7 years of sales."],
+      ["Termination", "Genentech may terminate the Genentech License Agreement for convenience upon prior written notice.",
+       "This is the option to stop in Part D: Genentech can walk away if the news at the start of Phase 3 is bad."],
+    ] },
+  { id: "spero", name: "Spero ← Innovent (SP001, anti-CD40L antibody)", licensee: "Spero", licensor: "Innovent",
+    k8: "https://www.sec.gov/Archives/edgar/data/1701108/000119312526302473/d320658d8k.htm", y0: 2026,
+    tech: "SP001 is an Fc-silent monoclonal antibody that blocks CD40 ligand (CD40L), a signal T cells use to switch on B cells. " +
+          "Innovent ran the early trials in China. Spero licensed the rights outside Greater China and plans to develop SP001 first in " +
+          "IgG4-related disease (IgG4-RD), a chronic immune disease that inflames and scars organs such as the pancreas, salivary glands and kidneys.",
+    stage: "Ph2", disease: "IgG4-related disease",
+    signed: "July 8, 2026", filed: "July 14, 2026", upfront: 35, msTotal: 1050,
+    terms: [
+      ["Rights", "Innovent granted the Company an exclusive … license … to research, develop, manufacture, and commercialize … SP001 … worldwide, excluding the Innovent Territory",
+       "Spero is the licensee and Innovent the licensor. The territory is the world outside mainland China, Taiwan, Hong Kong and Macau."],
+      ["Who pays for development", "The Company has agreed to use commercially reasonable efforts to develop, obtain regulatory approval for, and commercialize a Licensed Product",
+       "We assume every R&D cost (Step 5) is Spero's."],
+      ["Upfront", "the Company is obligated to pay to Innovent a $35.0 million upfront payment",
+       "Given: $35m in Year 0. Nothing to enter."],
+      ["Milestones", "aggregate milestone payments of up to approximately $1.05 billion upon the achievement of certain development, regulatory and commercial milestones",
+       "Only the total is disclosed. You put amounts on the start of Phase 3 and on approval (Step 2); the rest of the $1,050m is the sales milestone, paid the first year sales reach your peak."],
+      ["Royalties", "tiered royalties ranging from a high single-digit percentage to a mid-teen-digit percentage on annual net sales of all Licensed Products",
+       "Only a range. You choose one royalty rate on net sales (Step 2)."],
+      ["Royalty term", "until the latest of … (iii) 11 years following the first commercial sale",
+       "We model royalties for the 7 years of sales."],
+      ["Termination", "The Company may terminate the Innovent Agreement for any reason upon 90 days’ written notice to Innovent prior to the first commercial sale",
+       "This is the option to stop in Part D: Spero can walk away if the news at the start of Phase 3 is bad."],
+      ["Other items in the 8-K", "Royalty Financing Agreements … the GSK Agreement",
+       "A financing on a different drug (tebipenem). Not part of this license: ignore it."],
+    ] },
+  { id: "slate", name: "Slate ← DartsBio (anti-PACAP antibody, migraine)", licensee: "Slate", licensor: "DartsBio",
+    k8: "https://www.sec.gov/Archives/edgar/data/1680581/000119312526503413/d189469d8k.htm", y0: 2026,
+    tech: "The licensed drug is a monoclonal antibody that blocks PACAP, a signaling peptide that can set off migraine attacks. " +
+          "It is engineered to last longer in the body, so patients could inject it under the skin at home every few months to prevent migraines. " +
+          "Slate licensed the rights outside Greater China from DartsBio while the drug was still preclinical; its first clinical trial application was accepted in July 2026.",
+    stage: "Pre", disease: "migraine prevention",
+    signed: "February 2026 (amended August 2026)", filed: "December 18, 2026, when Slate merged with Fulcrum Therapeutics", upfront: 10, msTotal: 1042.5, msDevReg: 54.5, msSales: 988,
+    terms: [
+      ["Rights", "granted Slate an exclusive license … to develop, use, manufacture, commercialize, and otherwise exploit the licensed compounds in all territories worldwide excluding mainland China, Taiwan, Hong Kong and Macau",
+       "Slate is the licensee and DartsBio the licensor. The territory is the world outside Greater China."],
+      ["Who pays for development", "all further development work will be completed by Slate and DartsBio will have no further development obligations",
+       "Every R&D cost (Step 5) is Slate's."],
+      ["Upfront", "total upfront payments of $10.0 million to be paid by Slate, paid in two $5.0 million tranches",
+       "Given: $10m in Year 0. Nothing to enter."],
+      ["Development and regulatory milestones", "total development milestone payments of up to $54.5 million … tied to certain specified clinical and regulatory events, including IND acceptance, clinical trial progression, and regulatory approvals",
+       "You split the $54.5m across the start of each phase and approval (Step 2); your amounts must add up to $54.5m."],
+      ["Sales milestones", "total commercial milestone payments of up to $988.0 million … based on first commercial sales in specified markets and achievement of defined annual net sales thresholds",
+       "Given: $988m, paid the first year sales reach your peak (half of it in the pessimistic case)."],
+      ["Royalties", "low single-digit tiered royalties to DartsBio based on annual net sales of licensed products",
+       "Only a range. You choose one royalty rate on net sales (Step 2)."],
+      ["Other payments", "a $5.0 million service fee … as reimbursement for DartsBio’s services; payments to DartsBio on sublicensing revenue; a warrant to purchase up to 1,129,944 shares",
+       "A cost reimbursement, sublicensing and a warrant with no stated value. Left out of the model."],
+      ["Termination", "Slate may terminate the agreement for convenience with advance notice.",
+       "This is the option to stop in Part D: Slate can walk away if the news at the start of Phase 3 is bad."],
+    ] },
+  { id: "erasca", name: "Erasca ← Apeiron (ERAS-182, PRMT5 inhibitor)", licensee: "Erasca", licensor: "Apeiron",
+    k8: "https://www.sec.gov/Archives/edgar/data/1761918/000119312526495901/eras-20261214.htm", y0: 2026,
+    tech: "ERAS-182 is a pill that blocks PRMT5, an enzyme that cancer cells missing the MTAP gene depend on. MTAP deletion occurs in a share of " +
+          "pancreatic, lung and other solid tumors, so the drug is designed to hit those tumor cells while sparing normal cells; it is also designed to reach the brain. " +
+          "Erasca licensed the rights outside mainland China from Apeiron.",
+    stage: "Ph1", disease: "MTAP-deleted solid tumors",
+    signed: "December 14, 2026", filed: "December 14, 2026", upfront: 216.3, msTotal: 256.5, msDevReg: 170, msSales: 86.5,
+    terms: [
+      ["Rights", "Apeiron granted the Company an exclusive, worldwide (except mainland China (the “PRC”)), royalty-bearing license … to develop, manufacture and commercialize certain molecules directed to PRMT5 inhibition or degradation",
+       "Erasca is the licensee and Apeiron the licensor. We model this agreement only: the territory is the world outside mainland China. The separate agreement for mainland China is left out."],
+      ["Who pays for development", "is required to use commercially reasonable efforts to commercialize licensed products in the United States",
+       "We assume every R&D cost (Step 5) is Erasca's."],
+      ["Upfront", "an upfront cash payment of $46.3 million … and … shares of the Company’s common stock having an aggregate value of $170.0 million",
+       "Given: $216.3m in Year 0 ($46.3m in cash plus $170m in Erasca stock, counted at its stated value). Nothing to enter."],
+      ["Development and regulatory milestones", "a development milestone payment of $20.0 million in cash and regulatory milestone payments of up to $150.0 million in the aggregate in either cash or the Company’s common stock",
+       "$170m in all: one $20m development payment and up to $150m of regulatory payments. You place them (Step 2); your amounts must add up to $170m."],
+      ["Sales milestones", "a payment of up to $86.5 million in cash upon the achievement of a sales milestone event",
+       "Given: $86.5m, paid the first year sales reach your peak (half of it in the pessimistic case)."],
+      ["Royalties", "a mid-single-digit percentage royalty on net sales of all licensed products worldwide (except the PRC)",
+       "Only a range. You choose one royalty rate on net sales (Step 2)."],
+      ["Termination", "The Company may terminate the Ex-PRC License Agreement in its entirety at any time upon the provision of prior written notice to Apeiron.",
+       "This is the option to stop in Part D: Erasca can walk away if the news at the start of Phase 3 is bad."],
+    ] },
+  { id: "evommune", name: "Evommune ← Hinova (EVO570, VAV1 degrader)", licensee: "Evommune", licensor: "Hinova",
+    k8: "https://www.sec.gov/Archives/edgar/data/2044725/000119312526447608/evmn-20261104.htm", y0: 2026,
+    tech: "EVO570 is a molecular glue degrader: a small molecule that makes the cell destroy VAV1, a signaling protein that T and B cells use to switch on. " +
+          "Removing VAV1 is meant to calm an overactive immune system in autoimmune diseases. Evommune licensed the rights outside Greater China from Hinova " +
+          "and plans to test it first in rheumatoid arthritis.",
+    stage: "Ph1", disease: "rheumatoid arthritis",
+    signed: "November 4, 2026", filed: "November 4, 2026", upfront: 30, msTotal: 1070, msDevReg: 150, msSales: 920,
+    terms: [
+      ["Rights", "Hinova granted the Company the exclusive and sublicensable rights to develop, manufacture, commercialize and otherwise exploit Hinova’s … VAV1 degraders, including the molecular glue degrader EVO570 … throughout the world, excluding mainland China, Hong Kong, Macau and Taiwan",
+       "Evommune is the licensee and Hinova the licensor. The territory is the world outside Greater China."],
+      ["Who pays for development", "Hinova retained all rights to the Compound in Greater China.",
+       "We assume every R&D cost outside Greater China (Step 5) is Evommune's."],
+      ["Upfront", "a one-time, non-refundable upfront cash payment to Hinova of $20.0 million and to issue … pre-funded warrants … representing $10.0 million of common stock",
+       "Given: $30m in Year 0 ($20m in cash plus $10m in warrants, counted at their stated value). Nothing to enter."],
+      ["Development and regulatory milestones", "up to $150.0 million contingent upon the achievement of specified development and regulatory milestone events",
+       "You split the $150m across the start of each phase and approval (Step 2); your amounts must add up to $150m."],
+      ["Sales milestones", "up to $920.0 million contingent upon the achievement of specified commercial milestone events",
+       "Given: $920m, paid the first year sales reach your peak (half of it in the pessimistic case)."],
+      ["Royalties", "tiered royalty payments (at percentages ranging from the mid single-digits to the low double-digits …)",
+       "Only a range. You choose one royalty rate on net sales (Step 2)."],
+      ["Royalty term", "until the latest of … (c) the 10-year anniversary of the first commercial sale",
+       "We model royalties for the 7 years of sales."],
+      ["Termination", "(not described in the 8-K)",
+       "We assume Evommune can walk away at the start of Phase 3 (Part D), as in the other deals."],
+      ["Other items in the 8-K", "Private Placement … approximately $30.0 million",
+       "Evommune raising money from investors. Not part of this license: ignore it."],
+    ] },
+];
+const EXAMPLE_DEAL = { id: "case3", name: "Case 3 example: BrightTK ← University (Dr. Genius)", licensee: "BrightTK",
+  licensor: "the University", k8: "", y0: 2026,
+  tech: "Dr. Genius's BTK technology, from Case 3 (Licensing and Sublicensing). This example reproduces the case's numbers.",
+  stage: "Ph1", disease: "the disease in Case 3", mkt: 8,
+  curve: [725, 1000, 1800, 3000, 4000, 2500, 1800, 1000].map(x => x / 4000), margin: 35,
+  msEvents: [["Ph2", "Start of Phase II", "Ph2"], ["Ph3", "Start of Phase III", "Ph3"], ["Filing", "App & Com year", "Filing"], ["Appr", "Approval", "Market"]] };
+function spansOf(d) {
+  const ph = S.ph, spans = [];
+  for (let t = 0; t < N;) { if (!ph[t] || ph[t] === "Market") break; let u = t; while (u + 1 < N && ph[u + 1] === ph[t]) u++;
+    const n = u - t + 1, k = ph[t], nm = spans.length ? PH_NAME[k] : PH_NAME[k][0].toUpperCase() + PH_NAME[k].slice(1);
+    spans.push(`${nm} ${k === "Filing" ? "takes" : "lasts"} ${n} year${n > 1 ? "s" : ""} (${n === 1 ? cal(t) : cal(t) + "–" + cal(u)})`); t = u + 1; }
+  return spans;
+}
+function givens(d) {
+  const launch = S.ph.indexOf("Market"), t3 = S.ph.indexOf("Ph3"), mkt = d.mkt || MKT_YEARS;
+  return { stageName: d.stage === "Pre" ? "preclinical development" : PH_NAME[d.stage], spans: spansOf(d), launch, launchYear: d.y0 + launch,
+           t3, t3Year: d.y0 + t3, mkt, endYear: d.y0 + launch + mkt - 1 };
+}
+function introHtml(d, forPdf) {
+  const g = givens(d);
+  return `<p><b>The technology and the disease.</b> ${esc(d.tech)}</p>
+    <p><b>${forPdf ? "The task" : "Your task"}.</b> ${forPdf ? "The builders made this case for your team." : "You are building a case for another team."}
+      Using only the PDF and the Excel template, ${forPdf ? "you" : "they"} value this license from both sides: <b>${esc(d.licensee)}</b>, the licensee,
+      and <b>${esc(d.licensor)}</b>, the licensor. ${forPdf ? "Every input comes from the builders, with its source and explanation." :
+      "Find every input in the 8-K or in outside sources, and explain every number so the other team can follow and check it."}</p>
+    <p style="margin-bottom:2px"><b>The setup</b>:</p><ul>
+      <li>The deal was signed in ${d.y0} (Year 0). At signing, the drug is in <b>${g.stageName}</b>.</li>
+      <li>${forPdf ? "The builders' R&D timeline" : "Your R&D timeline (Step 1)"}: ${g.spans.join(", ")}. Sales start in <b>${g.launchYear}</b> (Year ${g.launch}) and are modeled for ${g.mkt} years, through ${g.endYear}.</li>
+      <li>Given for every team: profit margin ${marginOf()}% of revenue (before royalties); discount rate 12%. The pessimistic case, half the peak sales (and half the sales milestone), is revealed at the start of Phase 3, in ${g.t3Year} (Year ${g.t3}), with probability 50%.</li></ul>`;
+}
+/* colors from the Corporate Finance slide theme (beamerthemeCorpFin.sty): navy, terracotta, sage, green, greys and their tints */
+const CF = { navy: "#2E3D52", ev: "#3E5675", terra: "#B5552D", sage: "#6F8F78", green: "#009E73", mute: "#6B7079", ink: "#1F2328", rule: "#C9CDD2" };
+const PH_COLOR = { Pre: "#F2F2F2", Ph1: "#E3E8EF", Ph2: "#CBD4E0", Ph3: "#B3C0D1", Filing: "#F4E3DA", Market: "#D6F0E8" };
+const PH_SHORT = { Pre: "Preclinical", Ph1: "Phase 1", Ph2: "Phase 2", Ph3: "Phase 3", Filing: "Filing", Market: "Market" };
+function timelineSvg() {
+  const d = deal(), ph = S.ph, launch = ph.indexOf("Market");
+  let lastRev = -1; S.rev.forEach((v, t) => { if (num(v) > 0) lastRev = t; });
+  let L = 0; ph.forEach((p, t) => { if (p) L = t; }); L = Math.max(L, lastRev);
+  const n = L + 1, W = 1160, x0 = 150, cw = (W - x0 - 14) / n, X = t => x0 + t * cw, H = 334;
+  const yRd = 128, yMs = 178, yRoy = 218, yBase = 304;              // rows: R&D, milestones, royalties, revenue baseline
+  let g = "";
+  const txt = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 11}" text-anchor="${o.anchor || "middle"}" fill="${o.fill || "#1F2328"}" font-weight="${o.bold ? "bold" : "normal"}">${esc(s)}</text>`;
+  const lab = (s, y, x = 6) => g += txt(x, y, s, { anchor: "start", size: 11, fill: "#6B7079", bold: true });
+  lab("Year #", 15); lab("Phase", 41); lab("Calendar", 71); lab("Revenue ($m)", yBase - 18);
+  lab("R&D cost", yRd - 2); g += txt(6, yRd + 11, "(licensee)", { anchor: "start", size: 10, fill: CF.mute });
+  // "To the licensor" with a curly bracket over two rows: milestones and royalties
+  lab("To the", (yMs + yRoy) / 2 - 2); lab("licensor", (yMs + yRoy) / 2 + 11);
+  const bx = 66, t1 = yMs - 14, t2 = yRoy + 12, mid = (t1 + t2) / 2;
+  g += `<path d="M${bx + 8} ${t1} Q${bx} ${t1} ${bx} ${t1 + 8} L${bx} ${mid - 7} Q${bx} ${mid} ${bx - 6} ${mid} Q${bx} ${mid} ${bx} ${mid + 7} L${bx} ${t2 - 8} Q${bx} ${t2} ${bx + 8} ${t2}" fill="none" stroke="#6B7079" stroke-width="1.5"/>`;
+  g += txt(bx + 12, yMs + 4, "Milestones", { anchor: "start", size: 11, fill: "#B5552D", bold: true });
+  g += txt(bx + 12, yRoy + 4, "Royalties", { anchor: "start", size: 11, fill: CF.sage, bold: true });
+  for (let t = 0; t < n; t++) { g += txt(X(t) + cw / 2, 15, String(t), { size: 10, fill: "#6B7079" }); g += txt(X(t) + cw / 2, 71, String(cal(t)), { size: 9.5, fill: "#6B7079" }); }
+  for (let t = 0; t < n;) { let u = t; while (u + 1 < n && ph[u + 1] === ph[t]) u++;
+    if (!ph[t]) { t = u + 1; continue; }
+    const w = (u - t + 1) * cw, nm = PH_SHORT[ph[t]];
+    g += `<rect x="${X(t)}" y="24" width="${w - 1.5}" height="28" rx="4" fill="${PH_COLOR[ph[t]] || "#eee"}"/>`;
+    g += ph[t] === "Market" ? txt(X(t) + 10, 42, nm + ` (${d.mkt || MKT_YEARS} years of sales)`, { anchor: "start", size: 11.5, bold: true, fill: "#2E3D52" })
+      : txt(X(t) + w / 2, 42, w > nm.length * 7 ? nm : ph[t], { size: 11.5, bold: true, fill: "#2E3D52" }); t = u + 1; }
+  const vline = (t, color, label, y, left) => { g += `<line x1="${X(t)}" y1="20" x2="${X(t)}" y2="${yBase}" stroke="${color}" stroke-width="2" stroke-dasharray="5 3"/>`;
+    g += txt(X(t) + (left ? -4 : 4), y, label, { anchor: left ? "end" : "start", size: 11, fill: color, bold: true }); };
+  vline(0, "#2E3D52", `Signing (${d.y0})`, 92);
+  if (launch > 0) vline(launch, CF.green, "Launch", 92);
+  if (launch > 0) vline(L + 1, "#6B7079", `End of the ${d.mkt || MKT_YEARS} sales years`, 92, true);
+  // R&D cost paid by the licensee in each year (Step 5, spread evenly over each phase)
+  let anyRd = false;
+  for (let t = 0; t < n; t++) { const v = num(S.rd[t]) || 0; if (v <= 0) continue; anyRd = true; const cx = X(t) + cw / 2;
+    g += `<rect x="${cx - 6}" y="${yRd - 6}" width="12" height="12" rx="2" fill="${CF.ev}"><title>${cal(t)} (${PH_SHORT[ph[t]] || ""}): R&D $${fmt(v, 1)}m</title></rect>`;
+    g += txt(cx, yRd - 11, "$" + fmt(v, v < 10 ? 1 : 0) + "m", { size: 10, bold: true }); }
+  if (!anyRd) g += txt(X(1), yRd + 4, "R&D squares appear when you enter the cost of each phase (Step 5).", { anchor: "start", size: 11, fill: CF.mute });
+  // row 1: upfront and milestones
+  const pays = Array(n).fill(0), names = Array.from({ length: n }, () => []);
+  if (upfrontOf() > 0) { pays[0] += upfrontOf(); names[0].push(`Upfront $${fmt(upfrontOf(), 0)}m`); }
+  msSchedule().forEach(e => { if (e.amt > 0 && e.yr < n) { pays[e.yr] += e.amt; names[e.yr].push(`${e.label} $${fmt(e.amt, 0)}m`); } });
+  for (let t = 0; t < n; t++) if (pays[t] > 0) { const cx = X(t) + cw / 2;
+    g += `<circle cx="${cx}" cy="${yMs}" r="7" fill="${t === 0 ? "#2E3D52" : "#B5552D"}"><title>${esc(names[t].join("; "))}</title></circle>`;
+    g += txt(cx, yMs - 12, "$" + fmt(pays[t], 0) + "m", { size: 10.5, bold: true }); }
+  { const sm = salesMsOf(), py = peakYear(); if (sm > 0 && py >= 0 && py < n) { const cx = X(py) + cw / 2;
+      g += `<circle cx="${cx}" cy="${yMs}" r="7" fill="#fff" stroke="${CF.terra}" stroke-width="2.5"><title>Sales milestone, paid the first year sales reach the peak: $${fmt(sm, 1)}m (half in the pessimistic case)</title></circle>`;
+      g += txt(cx, yMs - 12, "$" + fmt(sm, 0) + "m", { size: 10.5, bold: true }); g += txt(cx, yMs + 20, "sales", { size: 9, fill: CF.terra }); } }
+  if (!msSchedule().some(e => e.amt > 0)) g += txt(X(1), yMs + 4, "Milestone dots appear when you enter the milestone split (Step 2).", { anchor: "start", size: 11, fill: "#6B7079" });
+  // row 2: royalties = rate x revenue in each sales year
+  const rate = num(S.roy) / 100; let anyRoy = false;
+  for (let t = 0; t < n; t++) { const v = num(S.rev[t]) || 0; if (!(rate > 0) || v <= 0 || ph[t] !== "Market") continue; anyRoy = true;
+    const cx = X(t) + cw / 2, r$ = rate * v;
+    g += `<circle cx="${cx}" cy="${yRoy}" r="6" fill="${CF.sage}"><title>${cal(t)}: royalty ${fmt(num(S.roy), 1)}% × $${fmt(v, 0)}m = $${fmt(r$, 1)}m</title></circle>`;
+    g += txt(cx, yRoy - 11, "$" + fmt(r$, 0) + "m", { size: 10, bold: true }); }
+  if (!anyRoy) g += txt(X(1), yRoy + 4, rate > 0 ? `Royalty dots (${fmt(num(S.roy), 1)}% × revenue) appear in each sales year once you enter revenue.` : "Royalty dots appear once you enter the royalty rate (Step 2) and revenue.", { anchor: "start", size: 11, fill: "#6B7079" });
+  // revenue bars
+  const mx = Math.max(1, ...S.rev.map(v => num(v) || 0));
+  for (let t = 0; t < n; t++) { const v = num(S.rev[t]) || 0; if (v <= 0) continue; const h = 50 * v / mx;
+    const early = ph[t] !== "Market";
+    g += `<rect x="${X(t) + cw * 0.18}" y="${yBase - h}" width="${cw * 0.64}" height="${h}" fill="${early ? "#b00020" : CF.green}" fill-opacity="${early ? 1 : 0.8}"><title>${cal(t)}: $${fmt(v, 0)}m${early ? " (outside the sales years!)" : ""}</title></rect>`;
+    if (cw > 34) g += txt(X(t) + cw / 2, yBase - h - 4, early ? "!" : fmt(v, 0), { size: early ? 14 : 9, fill: early ? "#b00020" : "#1F2328", bold: early }); }
+  if (S.rev.some((v, t) => num(v) > 0 && ph[t] !== "Market")) g += txt(x0 + 10, yBase - 10, "Red bars: revenue outside the sales years. Delete it.", { anchor: "start", size: 11, fill: "#b00020", bold: true });
+  g += `<line x1="${x0}" y1="${yBase}" x2="${W - 8}" y2="${yBase}" stroke="#C9CDD2"/>`;
+  if (lastRev < 0) g += txt(x0 + 10, yBase - 10, "Revenue bars appear when you enter revenue.", { anchor: "start", size: 11, fill: "#6B7079" });
+  return `<svg class="tlsvg" viewBox="0 0 ${W} ${H - 18}" width="100%" role="img" aria-label="Timeline">${g}</svg>`;
+}
+function termsHtml(d, forPdf) {
+  const head = forPdf ? "" : `<p><b>The technology and the disease.</b> ${esc(d.tech)}</p>`;   // the PDF has it on the cover
+  if (!d.terms) return head + `<p>The deal's 8-K: ${d.k8 ? `<a href="${d.k8}" target="_blank">${d.k8}</a>` : "(Case 3 handout)"}. The extracted deal terms for this deal are not on the site yet.</p>`;
+  return head + `<p style="margin-bottom:2px"><b>The deal terms, from the 8-K</b> (signed ${d.signed}; 8-K filed ${d.filed}:
+      <a href="${d.k8}" target="_blank">${d.k8}</a>). ${forPdf ? "" : "These are given to every team: you do not need to look them up."}</p>
+    <table class="terms"><tr><th>Term</th><th>What the 8-K says</th><th>What it means for the model</th></tr>
+    ${d.terms.map(([a, q, m]) => `<tr><td class="t">${esc(a)}</td><td class="q">“${esc(q)}”</td><td>${esc(m)}</td></tr>`).join("")}</table>
+    <p style="margin-top:6px"><b>Scope.</b> We track only the payments between ${esc(d.licensee)} (the licensee) and ${esc(d.licensor)} (the licensor).
+      Sublicensing and payments to anyone else are ignored in this case.</p>`;
+}
+function phasesFor(d) {
+  const out = [];
+  for (let k = PHASES.indexOf(d.stage); k < PHASES.length - 1; k++) {
+    const x = S.dur && S.dur[PHASES[k]], n = x && has(x.v) ? Math.max(0, Math.round(num(x.v))) : DEFAULT_DUR[PHASES[k]];
+    for (let i = 0; i < n; i++) out.push(PHASES[k]);
+  }
+  for (let i = 0; i < (d.mkt || MKT_YEARS); i++) out.push("Market");
+  while (out.length < N) out.push(""); return out.slice(0, N);
+}
+const durPhases = d => PHASES.slice(PHASES.indexOf(d.stage), PHASES.length - 1);
+/* Step 3: one success rate per transition still ahead at signing (leaving each phase in durPhases) */
+/* industry average, all firms and all disease areas: Aryal, Ciliberto, Farmer and Khmelnitskaya, "Valuing Pharmaceutical Drug Innovations",
+   JEEA (forthcoming), Table 5, Panel A. Their Discovery = our preclinical; Application = our filing. */
+const IND_AVG = { p01: 61.5, p12: 60.4, p23: 35.5, p3f: 59.2, pfa: 92.5 };
+const IND_SRC = `Aryal, Ciliberto, Farmer and Khmelnitskaya, “Valuing Pharmaceutical Drug Innovations,” <i>Journal of the European Economic Association</i>, forthcoming,
+  Table 5, Panel A (all firms, all disease areas): <a href="https://arxiv.org/abs/2212.07384" target="_blank">https://arxiv.org/abs/2212.07384</a>`;
+const RATE_TO = { p01: "Phase 1", p12: "Phase 2", p23: "Phase 3", p3f: "filing", pfa: "approval" };
+const rateIds = d => durPhases(d).map(k => RATE_OF[k]);
+const rateLabel = id => FIELDS.find(f => f[0] === id)[2];
+function cumChance(d) { let c = 1; return rateIds(d).map(id => { const r = num(S.f[id].v); c = isNaN(r) || isNaN(c) ? NaN : c * r / 100; return c; }); }
+function defaultDur(d) { const o = {}; durPhases(d).forEach(k => o[k] = { v: String(DEFAULT_DUR[k]), src: "", exp: "" }); return o; }
+/* milestones: one per event still ahead at signing, paid in the first year of its phase (approval: the first sales year) */
+function msSchedule() {
+  return (deal().msEvents || MS_EVENTS).map(([k, label, ph]) => ({ k, label, yr: S.ph.indexOf(ph), amt: num((S.msAmt || {})[k]) })).filter(e => e.yr > 0);
+}
+const msSumOf = () => msSchedule().reduce((t, e) => t + (isNaN(e.amt) ? 0 : e.amt), 0);
+/* the 8-K amount students split: development + regulatory when the 8-K states it, else the whole total */
+const msTargetOf = () => deal().msDevReg ?? deal().msTotal;
+/* the sales milestone: stated in the 8-K, or the rest of the total; paid the first year sales reach the peak */
+function salesMsOf() { const d = deal(); if (d.msSales !== undefined) return d.msSales; if (!d.msTotal) return 0; return Math.max(0, d.msTotal - msSumOf()); }
+function peakYear() { const t0 = S.ph.indexOf("Market"), c = curveOf(), i = c.indexOf(Math.max(...c)); return t0 < 0 ? -1 : t0 + i; }
+const upfrontGiven = () => deal().upfront !== undefined;
+const upfrontOf = () => upfrontGiven() ? deal().upfront : num(S.f.upfront.v);
+const dealOf = id => DEALS.find(d => d.id === id) || (id === "case3" ? EXAMPLE_DEAL : null);
+
+/* one-value fields: [id, section, label, unit kind, hint, optional] */
+const FIELDS = [
+  ["upfront", "A", "Upfront payment", "$m", "Item 1.01 of the 8-K. Who pays whom, and when? If part is paid in stock or warrants, use the dollar value the 8-K gives and say so."],
+  ["p01", "B", "Preclinical → Phase 1", "%", "Industry studies of preclinical-to-clinic success. Leave blank if the asset is already in the clinic."],
+  ["p12", "B", "Phase 1 → Phase 2", "%", "Industry phase-transition studies by therapeutic area. Leave blank if the asset is past this phase."],
+  ["p23", "B", "Phase 2 → Phase 3", "%", "Same sources. Should this asset be above or below the industry average? Why?"],
+  ["p3f", "B", "Phase 3 → Filing", "%", "Same sources. Leave blank if the asset is already past Phase 3."],
+  ["pfa", "B", "Filing → Approval", "%", "Same sources: the chance that a filed drug is approved."],
+  ["pat", "C", "Patients in the licensed territory", "n", "Company materials (the 8-K exhibits) and the epidemiology literature. Mind the territory."],
+  ["treat", "C", "Share of patients treated with a drug", "%", "How many diagnosed patients get drug treatment today?"],
+  ["share", "C", "Peak market share of this drug", "%", "Who else treats this disease today, and what is in late-stage development?"],
+  ["price", "C", "Net price per patient per year", "$", "Is there an approved drug for the same disease? Net of discounts, not list price."],
+  ["outside", "C", "Outside estimate of peak sales (optional)", "$m", "If you found an analyst or company estimate, enter it to compare with your build-up.", true],
+  ["margin", "C", "Profit margin (% of revenue, before royalties)", "%", "Typical figures for this type of drug (profit = margin × revenue)."],
+];
+const RATE_IDS = ["p01", "p12", "p23", "p3f", "pfa"];
+const UNIT = { "$m": "$ millions", "%": "%", "year": "Year #", "n": "patients", "$": "$ per year" };
+const PESS = {
+  peak: { label: "Peak sales", unit: "$m", how: "all revenue is scaled by pessimistic ÷ base peak sales" },
+  p3: { label: "Phase 3 → Filing success rate", unit: "%", how: "the Phase 3 → Filing rate is replaced" },
+  appr: { label: "Filing → Approval rate", unit: "%", how: "the Filing → Approval rate is replaced" },
+  rd3: { label: "Phase 3 R&D costs (total)", unit: "$m", how: "every Phase 3 year's R&D cost is scaled by pessimistic ÷ base total" },
+};
+
+function blank() {
+  const f = {}; FIELDS.forEach(([id]) => f[id] = { v: "", src: "", exp: "" });
+  return {
+    team: "", deal: "alector", f,
+    ms: Array.from({ length: 10 }, () => ({ ev: "", yr: "", amt: "", src: "", exp: "" })),
+    tiers: Array.from({ length: 4 }, () => ({ from: "", rate: "", src: "", exp: "" })),
+    ph: Array(N).fill(""), rd: Array(N).fill(""), rev: Array(N).fill(""),
+    gn: { tl: { src: "", exp: "" }, rev: { src: "", exp: "" } },
+    pess: { item: "", v: "", src: "", exp: "" },
+    dur: defaultDur(dealOf("alector")), durNote: { src: "", exp: "" },
+    msAmt: {}, comp: {}, roy: "", msNote: "", royNote: "", rateNote: { src: "", exp: "" },
+    sales: [], salesNote: { src: "", exp: "" }, rdPh: {}, rdNote: { src: "", exp: "" },
+  };
+}
+let S = load() || blank();
+function syncPhases() { S.ph = phasesFor(deal()); syncSeries(); }
+/* Step 4 revenue is stored by sales year and Step 5 R&D by phase; the per-year rows follow the Step 1 timeline */
+function syncSeries() {
+  const t0 = S.ph.indexOf("Market");
+  S.rev = Array(N).fill(""); if (t0 >= 0) salesPath().forEach((v, i) => { if (t0 + i < N && S.ph[t0 + i] === "Market" && !isNaN(v)) S.rev[t0 + i] = String(v); });
+  S.rd = Array(N).fill("");
+  durPhases(deal()).forEach(k => { const ts = []; S.ph.forEach((p, t) => { if (p === k) ts.push(t); });
+    const v = num((S.rdPh || {})[k]); if (ts.length && !isNaN(v)) ts.forEach(t => S.rd[t] = String(v / ts.length)); });
+}
+/* benchmarks for Step 5 */
+const LL_GAMMA = 0.0139 * 4;   // Li and Liu: 1.39% of average annual sales per quarter in development
+const LL_SRC = `Li and Liu, “Financing Experimentation” (2026), Table 8`;
+const curveOf = () => deal().curve || SALES_CURVE;
+const marginOf = () => deal().margin ?? MARGIN;
+function salesPath() { const pk = peakBuildOf(); return curveOf().map(c => pk > 0 ? pk * c : NaN); }
+function avgSales() { const sp = salesPath(); return sp.reduce((a, v) => a + v, 0) / sp.length; }
+const peakBuildOf = () => num(S.f.pat.v) * num(S.f.treat.v) / 100 * num(S.f.share.v) / 100 * num(S.f.price.v) / 1e6;
+
+/* ============================================================ helpers */
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = x => { if (x === null || x === undefined) return NaN; const t = String(x).replace(/[,$%\s]/g, ""); return t === "" ? NaN : Number(t); };
+const has = x => !isNaN(num(x));
+const fmt = (x, d = 1) => isNaN(x) ? "–" : x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x, d = 1) => isNaN(x) ? "–" : (x * 100).toFixed(d) + "%";
+const URLRE = /https?:\/\/[^\s<>"')\]]+/g;
+const linkify = s => esc(s).replace(URLRE, u => `<a href="${u}" target="_blank">${u}</a>`);
+const firstUrl = s => (String(s || "").match(URLRE) || [null])[0];
+const get = p => p.split(".").reduce((o, k) => o?.[k], S);
+function set(p, v) { const ks = p.split("."); let o = S; ks.slice(0, -1).forEach(k => o = o[k]); o[ks.at(-1)] = v; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function load() { try { const t = localStorage.getItem(KEY); return t ? merge(JSON.parse(t)) : null; } catch (e) { return null; } }
+function merge(o) { const b = blank(); o = Object.assign({}, o); delete o.ph; return Object.assign(b, o, { f: Object.assign(b.f, o.f || {}), gn: Object.assign(b.gn, o.gn || {}),
+  pess: Object.assign(b.pess, o.pess || {}), dur: o.dur || defaultDur(dealOf(o.deal) || DEALS[0]), comp: o.comp || {}, msAmt: o.msAmt || {}, durNote: Object.assign({ src: "", exp: "" }, o.durNote || {}), rateNote: Object.assign({ src: "", exp: "" }, o.rateNote || {}),
+  sales: o.sales || [], rdPh: o.rdPh || {}, salesNote: Object.assign({ src: "", exp: "" }, o.salesNote || {}), rdNote: Object.assign({ src: "", exp: "" }, o.rdNote || {}) }); }
+const deal = () => dealOf(S.deal) || DEALS[0];
+const cal = t => deal().y0 + t;
+
+/* ============================================================ the model (instructor key and checks) */
+function rates(T) { return { p01: num(T.f.p01.v) / 100, p12: num(T.f.p12.v) / 100, p23: num(T.f.p23.v) / 100, p3f: num(T.f.p3f.v) / 100, pfa: num(T.f.pfa.v) / 100 }; }
+function baseValue(item, T = S) {
+  if (item === "peak") return Math.max(0, ...T.rev.map(x => num(x) || 0));
+  if (item === "p3") return num(T.f.p3f.v);
+  if (item === "appr") return num(T.f.pfa.v);
+  if (item === "rd3") return T.ph.reduce((s, p, t) => s + (p === "Ph3" ? (num(T.rd[t]) || 0) : 0), 0);
+  return NaN;
+}
+function model(pessimistic = false) {
+  const rt = rates(S); let rev = S.rev.map(x => num(x) || 0), rd = S.rd.map(x => num(x) || 0);
+  const prob = [], pay = [], roy = [], prof = [], lic = [], lor = [];
+  const margin = marginOf() / 100, k = pessimistic ? PESS_SALES : 1;   // pessimistic: half the revenue and half the sales milestone
+  rev = rev.map(x => x * k);
+  const sMs = salesMsOf() * k, tPeak = peakYear();
+  for (let t = 0; t < N; t++) {
+    let p = t === 0 ? 1 : prob[t - 1];
+    if (t > 0) {
+      const a = PHASES.indexOf(S.ph[t - 1]), b = PHASES.indexOf(S.ph[t]);
+      if (a >= 0 && b > a) for (let k = a; k < b; k++) { const r = rt[RATE_OF[PHASES[k]]]; p *= isNaN(r) ? 1 : r; }
+    }
+    prob.push(p);
+    let m = (t === 0 ? (upfrontOf() || 0) : 0);
+    msSchedule().forEach(e => { if (e.yr === t && !isNaN(e.amt)) m += e.amt; });
+    if (t === tPeak) m += sMs;
+    pay.push(m);
+    roy.push(S.ph[t] === "Market" ? (num(S.roy) / 100 || 0) * rev[t] : 0);
+    prof.push((isNaN(margin) ? 0 : margin) * rev[t]);
+    lic.push((prof[t] - rd[t] - pay[t] - roy[t]) * p);
+    lor.push((pay[t] + roy[t]) * p);
+  }
+  return { prob, pay, roy, prof, lic, lor, rev, rd };
+}
+const npvFrom = (cf, t0) => cf.reduce((s, c, t) => t >= t0 ? s + c / Math.pow(1 + R, t - t0) : s, 0);
+function results() {
+  const b = model(false), p = model(true);
+  const out = { lic: npvFrom(b.lic, 0), lor: npvFrom(b.lor, 0) };
+  out.tot = out.lic + out.lor;
+  const T3 = S.ph.indexOf("Ph3"); out.T3 = T3;
+  if (T3 >= 0) {
+    const pT3 = b.prob[T3], d = Math.pow(1 + R, T3);
+    const pre = cf => cf.reduce((s, c, t) => t < T3 ? s + c / Math.pow(1 + R, t) : s, 0);
+    const at = cf => npvFrom(cf, T3) / pT3;
+    Object.assign(out, { pT3, preLic: pre(b.lic), preLor: pre(b.lor), bLic: at(b.lic), bLor: at(b.lor), pLic: at(p.lic), pLor: at(p.lor) });
+    out.stop = out.pLic < 0;
+    out.woLic = out.preLic + pT3 * (PPESS * out.pLic + (1 - PPESS) * out.bLic) / d;
+    out.woLor = out.preLor + pT3 * (PPESS * out.pLor + (1 - PPESS) * out.bLor) / d;
+    out.wLic = out.preLic + pT3 * (PPESS * Math.max(out.pLic, 0) + (1 - PPESS) * out.bLic) / d;
+    out.wLor = out.preLor + pT3 * (PPESS * (out.stop ? 0 : out.pLor) + (1 - PPESS) * out.bLor) / d;
+  }
+  return out;
+}
+
+/* ============================================================ the form */
+function fieldRow(id) {
+  const [, , label, u, hint, opt] = FIELDS.find(x => x[0] === id);
+  return `<div class="f"><div><div class="lab">${label}${opt ? "" : ""}</div><div class="hint">${hint}</div></div>
+    <div><input data-p="f.${id}.v"><div class="unit">${UNIT[u]}</div></div>
+    <div><textarea data-p="f.${id}.src" placeholder="Source: 8-K quote, https:// link, or AI tool + prompt"></textarea></div>
+    <div><textarea data-p="f.${id}.exp" placeholder="Explanation: why this number?"></textarea></div></div>`;
+}
+const colh = `<div class="colh"><div>Item</div><div>Value</div><div>Source</div><div>Explanation</div></div>`;
+function gridRow(label, key, kind) {
+  let h = `<tr><td>${label}</td>`;
+  for (let t = 0; t < N; t++) h += kind === "ph"
+    ? `<td style="font-size:11.5px;color:var(--navy);font-weight:bold">${S.ph[t] || "–"}</td>`
+    : key === "rev" && S.ph[t] !== "Market"
+      ? (has(S.rev[t]) ? `<td><input class="bad" data-p="rev.${t}" title="Outside the sales years: delete this number"></td>`
+                       : `<td><input disabled title="No sales before launch" placeholder="–"></td>`)
+      : !S.ph[t] ? (has(get(`${key}.${t}`)) ? `<td><input class="bad" data-p="${key}.${t}" title="After the last year of sales: delete this number"></td>` : `<td><input disabled title="After the timeline" placeholder="–"></td>`)
+      : `<td><input data-p="${key}.${t}"></td>`;
+  return h + "</tr>";
+}
+function noteRow(key, what) {
+  return `<div class="two" style="margin-top:6px"><textarea data-p="gn.${key}.src" placeholder="Source for the ${what}"></textarea>
+    <textarea data-p="gn.${key}.exp" placeholder="Explanation for the ${what}"></textarea></div>`;
+}
+function focusPath(p) { const el = document.querySelector(`[data-p="${p}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.type !== "number") el.setSelectionRange(el.value.length, el.value.length); } }
+function buildForm() {
+  syncPhases();
+  document.getElementById("dealSel").innerHTML = DEALS.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("") +
+    `<option value="case3">${esc(EXAMPLE_DEAL.name)}</option>`;
+  const dd = deal();
+  document.getElementById("step1").innerHTML = `<h2>Step 1 · The R&D timeline</h2>
+    <div class="hint" style="font-size:13.5px">How long will each phase take for a drug in <b>${esc(dd.disease)}</b>? You start with the course defaults
+      (preclinical 2 years, Phase 1 2, Phase 2 2, Phase 3 3, filing and manufacturing preparation 1). Research this disease area and keep or change each length:
+      look at recent trials in ${esc(dd.disease)} on ClinicalTrials.gov (start and completion dates), company guidance in the 8-K exhibits, and published studies of development times.
+      Write your reasoning once in the Explanation box and list your sources in the Source box. You may use AI: give the tool, the date and your prompt, and paste at least one link to a source you opened yourself.
+      After approval we model ${dd.mkt || MKT_YEARS} years of sales (a simplification), and the timeline ends there.</div>
+    <table class="in s1"><tr><th></th>${durPhases(dd).map(k => `<th>${PH_NAME[k][0].toUpperCase() + PH_NAME[k].slice(1)}</th>`).join("")}</tr>
+      <tr><td class="lab">Years (your assumption)</td>${durPhases(dd).map(k => `<td><input data-p="dur.${k}.v"></td>`).join("")}</tr>
+      <tr><td class="hint">Course default</td>${durPhases(dd).map(k => `<td class="hint">${DEFAULT_DUR[k]}${k === dd.stage ? " (years left at signing)" : ""}</td>`).join("")}</tr></table>
+    <div class="lab" style="margin-top:10px">Explanation</div>
+    <textarea data-p="durNote.exp" rows="5" placeholder="Why these lengths for ${esc(dd.disease)}? Which trials or studies did you look at, and what did they show?"></textarea>
+    <div class="lab" style="margin-top:8px">Source</div>
+    <textarea data-p="durNote.src" rows="3" placeholder="At least one link (https://…) to a source you opened. If you used AI: the tool, the date, your prompt, and the sources it pointed to."></textarea>
+    <div class="hint" style="margin-top:6px">Your timeline: Phase 3 starts in <span class="calc" id="t3y"></span>; sales start in <span class="calc" id="launchY"></span> and run through <span class="calc" id="endY"></span>. The chart at the top updates as you type.</div>`;
+  const d = deal(), sched = msSchedule();
+  document.getElementById("secA").innerHTML = `<h2>Step 2 · Milestones and royalty</h2>
+    ${upfrontGiven() ? `<p style="margin:6px 0 10px"><b>Upfront payment:</b> $${fmt(d.upfront, 0)}m in Year 0 (${d.y0}), given in the 8-K.</p>` : colh + fieldRow("upfront")}
+    <div class="lab">Milestone payments</div>
+    ${d.msDevReg !== undefined ? `<div class="hint" style="font-size:13.5px">The 8-K gives $${fmt(d.msDevReg, 1)}m of development and regulatory milestones and $${fmt(d.msSales, 1)}m of sales milestones.
+      Split the $${fmt(d.msDevReg, 1)}m across the events below (development payments at the start of each phase, one regulatory payment at approval); your amounts must add up to $${fmt(d.msDevReg, 1)}m.
+      The $${fmt(d.msSales, 1)}m sales milestone is given: it is paid the first year sales reach your peak sales (Step 4).</div>`
+    : `<div class="hint" style="font-size:13.5px">The 8-K gives only the total${d.msTotal ? ` ($${fmt(d.msTotal, 0)}m)` : ""}, covering development, regulatory and sales milestones.
+      Put amounts on the events below (development payments at the start of each phase, one regulatory payment at approval). Whatever is left of the total is the
+      <b>sales milestone</b>, paid the first year sales reach your peak sales (Step 4).</div>`}
+    <div class="hint" style="font-size:13.5px;margin-top:4px">Each payment is placed in the year your Step 1 timeline gives (approval in the first year of sales) and shows on the chart at the top.
+      <b>How to choose the amounts.</b> Ask an AI tool to find licensing deals, ideally for early-stage assets in ${esc(d.disease)} or a nearby area, that disclosed their milestones event by event.
+      Open the source it points to and check the numbers. Enter that deal's amounts in the <b>Comparable deal</b> row${d.msDevReg !== undefined ? "" : " and its total milestones (including its sales milestones)"},
+      then click <b>Apply its proportions</b>. You can still edit the amounts. Name the deal and link its source in the box below.</div>
+    <table class="in s1"><tr><th></th>${sched.map(e => `<th>${e.label}</th>`).join("")}<th>Your total</th><th>Sales milestone</th></tr>
+      <tr><td class="lab">Amount ($m)</td>${sched.map(e => `<td><input data-p="msAmt.${e.k}"></td>`).join("")}<td class="calc" id="msTot"></td><td class="calc" id="msSales"></td></tr>
+      <tr><td class="hint">Paid in (from Step 1)</td>${sched.map(e => `<td class="hint">${cal(e.yr)} (Year ${e.yr})</td>`).join("")}
+        <td class="hint">${d.msDevReg !== undefined ? `must be $${fmt(d.msDevReg, 1)}m` : d.msTotal ? `8-K total: $${fmt(d.msTotal, 0)}m` : ""}</td><td class="hint" id="msSalesYr"></td></tr>
+      <tr><td class="lab" style="padding-top:12px">Comparable deal ($m, optional)</td>${sched.map(e => `<td style="padding-top:12px"><input data-p="comp.${e.k}" placeholder="–"></td>`).join("")}
+        <td style="padding-top:12px">${d.msDevReg !== undefined ? "" : `<input data-p="comp.total" placeholder="its total"><div class="unit">its total milestones</div>`}</td><td></td></tr>
+      <tr><td></td><td colspan="${sched.length + 2}" style="text-align:left"><button id="bApplyComp" type="button">Apply its proportions to the $${fmt(msTargetOf() || 0, 1)}m</button>
+        <span class="hint" id="compMsg"></span></td></tr></table>
+    <div class="lab" style="margin-top:10px">Why this split? (with at least one link to a source you opened)</div>
+    <textarea data-p="msNote" rows="4" placeholder="Which comparable deals or studies did you look at, and how did they split their milestones across phases and approval? If you used AI: the tool, the date, your prompt, and the sources it pointed to."></textarea>
+    <div class="lab" style="margin-top:14px">Royalty rate on net sales</div>
+    <div class="hint" style="font-size:13.5px">The 8-K gives only a range in words. Choose one rate for all sales (paid in every sales year) and justify it.</div>
+    <div style="width:160px;margin:4px 0"><input data-p="roy" placeholder="e.g. 8"><div class="unit">% of net sales</div></div>
+    <div class="lab" style="margin-top:6px">Why this rate? (with at least one link to a source you opened)</div>
+    <textarea data-p="royNote" rows="4" placeholder="Which comparable deals or studies of royalty rates did you look at? Why is this rate right for an asset at this stage? If you used AI: the tool, the date, your prompt, and the sources it pointed to."></textarea>`;
+  const rids = rateIds(d);
+  document.getElementById("step3").innerHTML = `<h2>Step 3 · The chance of moving on</h2>
+    <div class="hint" style="font-size:13.5px">What is the chance that a drug in <b>${esc(d.disease)}</b> succeeds at each stage and moves on to the next?
+      Success rates differ a lot by disease area, so research this one. Good places to start: industry studies of phase-transition success rates by
+      therapeutic area (for example BIO, Informa and QLS, <i>Clinical Development Success Rates 2011–2020</i>, or Wong, Siah and Lo, 2019, in <i>Biostatistics</i>),
+      and what is known about this target or this type of drug (earlier trials and failures). Then ask: should this asset be above or below the average for its area, and why?
+      Filing → Approval is the chance that a filed drug is approved. Enter percentages (45 means 45%).
+      Write your reasoning once in the Explanation box and list your sources in the Source box. You may use AI: give the tool, the date and your prompt, and paste at least one link to a source you opened yourself.</div>
+    <table class="in s1"><tr><th></th>${rids.map(id => `<th>${rateLabel(id)}</th>`).join("")}</tr>
+      <tr><td class="lab">Chance of success (%)</td>${rids.map(id => `<td><input data-p="f.${id}.v"></td>`).join("")}</tr>
+      <tr><td class="hint">Industry average, all disease areas*</td>${rids.map(id => `<td class="hint">${IND_AVG[id]}%</td>`).join("")}</tr>
+      <tr><td class="hint">Chance of reaching the next stage, from signing</td>${rids.map(id => `<td class="calc" id="rc_${id}"></td>`).join("")}</tr></table>
+    <div class="lab" style="margin-top:10px">Explanation</div>
+    <textarea data-p="rateNote.exp" rows="5" placeholder="Why these rates for ${esc(d.disease)}? What do the studies show for this disease area, and why is this asset above, at or below that average?"></textarea>
+    <div class="lab" style="margin-top:8px">Source</div>
+    <textarea data-p="rateNote.src" rows="3" placeholder="At least one link (https://…) to a source you opened. If you used AI: the tool, the date, your prompt, and the sources it pointed to."></textarea>
+    <div class="hint" style="margin-top:4px">* ${IND_SRC}. This is a starting point, not an answer: the averages hide large differences across disease areas, and your Explanation should say why your drug is above, at or below them.</div>`;
+  const mk = d.mkt || MKT_YEARS, t0 = S.ph.indexOf("Market"), aiNote = `Write your reasoning once in the Explanation box and list your sources in the Source box. You may use AI: give the tool, the date and your prompt, and paste at least one link to a source you opened yourself.`;
+  const notes = (key, what) => `<div class="lab" style="margin-top:10px">Explanation</div>
+    <textarea data-p="${key}.exp" rows="5" placeholder="${what}"></textarea>
+    <div class="lab" style="margin-top:8px">Source</div>
+    <textarea data-p="${key}.src" rows="3" placeholder="At least one link (https://…) to a source you opened. If you used AI: the tool, the date, your prompt, and the sources it pointed to."></textarea>`;
+  document.getElementById("step4").innerHTML = `<h2>Step 4 · Peak sales and the sales curve</h2>
+    <div class="hint" style="font-size:13.5px">How much will ${esc(d.licensee)} sell each year if the drug is approved? Start with <b>peak sales</b>, built up from four numbers for ${esc(d.disease)}:
+      how many patients there are in the licensed territory (epidemiology studies; company materials in the 8-K exhibits), what share of them is treated with a drug today,
+      what share of those this drug could win at its peak (who else treats the disease now, and what is in late-stage development?), and the net price per patient per year
+      (is there an approved drug for the same disease? use the price after discounts, not the list price).
+      You only estimate peak sales: a launch curve, the same for every team, turns it into revenue for each of the ${mk} sales years. ${aiNote}</div>
+    <table class="in s1"><tr><th></th><th>Patients in the licensed territory</th><th>Share treated with a drug (%)</th><th>Peak market share (%)</th><th>Net price per patient per year ($)</th><th>Peak sales ($m)</th></tr>
+      <tr><td class="lab">Your assumption</td>${["pat", "treat", "share", "price"].map(id => `<td><input data-p="f.${id}.v"></td>`).join("")}<td class="calc" id="peakBuild"></td></tr></table>
+    ${t0 < 0 ? `<p class="err">Your Step 1 timeline is too long: there are no sales years left.</p>` : `<table class="in s1" style="margin-top:12px"><tr><th></th>${Array.from({ length: mk }, (_, i) => `<th>${cal(t0 + i)}<br><span style="font-weight:normal">sales year ${i + 1}</span></th>`).join("")}<th>Average</th></tr>
+      <tr><td class="hint">Launch curve: % of peak (given)</td>${curveOf().map(c => `<td class="hint">${Math.round(c * 100)}%</td>`).join("")}<td class="hint">${Math.round(curveOf().reduce((a, c) => a + c, 0) / curveOf().length * 100)}%</td></tr>
+      <tr><td class="lab">Revenue ($m)</td>${Array.from({ length: mk }, (_, i) => `<td class="calc" id="sp_${i}"></td>`).join("")}<td class="calc" id="avgSales"></td></tr></table>`}
+    <div class="hint" style="margin-top:6px">The curve assumes sales start partway through the launch year, reach the peak in the sixth year and stay there; the ${mk} years end before exclusivity runs out.
+      Average annual sales over the ${mk} years: <span class="calc" id="avgSales2"></span> (Step 5 uses it).</div>
+    ${notes("salesNote", `Why these numbers for ${esc(d.disease)}? Where did each of the four numbers come from, and how does this drug's peak compare with its competitors'?`)}`;
+  const rph = durPhases(d), phName = k => PH_NAME[k][0].toUpperCase() + PH_NAME[k].slice(1);
+  document.getElementById("step5").innerHTML = `<h2>Step 5 · R&D costs</h2>
+    <div class="hint" style="font-size:13.5px">What will it cost ${esc(d.licensee)} to take the drug from signing to approval? For each phase, research ${esc(d.disease)}:
+      how many patients the trials enroll and how many trials there are (ClinicalTrials.gov), the cost per patient (for example Sertkaya et al., 2024, <i>JAMA Network Open</i>),
+      and the costs outside the trials (toxicology studies, manufacturing scale-up, the regulatory filing). Price the whole program, not one trial: most programs run several trials
+      in each phase, and Phase 3 usually means two pivotal trials plus a long-term safety study. Enter the total for each phase; it is spread evenly over that phase's years from Step 1.
+      Compare your totals with the benchmark below. It is an average across many drugs, not an answer for this one. ${aiNote}</div>
+    <table class="in s1"><tr><th></th>${rph.map(k => `<th>${phName(k)}</th>`).join("")}<th>Total</th></tr>
+      <tr><td class="hint">Years (Step 1)</td>${rph.map(k => `<td class="hint">${num(S.dur[k]?.v) || 0}</td>`).join("")}<td class="hint">${rph.reduce((a, k) => a + (num(S.dur[k]?.v) || 0), 0)}</td></tr>
+      <tr><td class="lab">R&D cost of the phase ($m)</td>${rph.map(k => `<td><input data-p="rdPh.${k}"></td>`).join("")}<td class="calc" id="rdTot"></td></tr>
+      <tr><td class="hint">Per year ($m)</td>${rph.map(k => `<td class="calc" id="rdpy_${k}"></td>`).join("")}<td></td></tr>
+      <tr><td class="hint">Benchmark: 5.6% of average sales × years*</td>${rph.map(k => `<td class="hint" id="rdb_${k}"></td>`).join("")}<td class="hint" id="rdbTot"></td></tr></table>
+    ${notes("rdNote", `How did you get each phase's cost for ${esc(d.disease)}? How many trials and patients, at what cost per patient, plus which other costs? How do your totals compare with the benchmark, and why?`)}
+    <div class="hint" style="margin-top:6px">* ${LL_SRC}: R&D costs are 1.39% of a drug's projected average annual sales per quarter, about 5.6% a year.</div>`;
+  document.getElementById("secC").innerHTML = `<h2>Given for every team</h2>
+    <div style="font-size:14px">Profit margin: <b>${marginOf()}% of revenue</b>, before royalties (profit = margin × revenue). Discount rate: <b>12%</b>.</div>`;
+  document.getElementById("secG").innerHTML = `<h2>Part D · The pessimistic case (the option to stop)</h2>
+    <div style="font-size:14px">Given, nothing to fill in. At the start of Phase 3 the licensee learns how big the market is: with probability 50%, <b>peak sales are half</b> of your
+      estimate, so revenue and royalties in every sales year are half and the sales milestone is half (the pessimistic case); otherwise everything is as you set it.
+      Without the option, the licensee continues in both cases; with the option, it can stop in the pessimistic case. The solving team values both.</div>`;
+  document.querySelectorAll("[data-p]").forEach(el => {
+    const v = get(el.dataset.p); el.value = v ?? "";
+    el.addEventListener("input", () => { set(el.dataset.p, el.value); save(); if (el.dataset.p === "deal") { S.dur = defaultDur(deal()); syncPhases(); save(); buildForm(); }
+      else if (el.dataset.p.startsWith("dur.")) { syncPhases(); save(); buildForm(); focusPath(el.dataset.p); }
+      else if (/^(rdPh\.|f\.(pat|treat|share|price)\.)/.test(el.dataset.p)) { syncSeries(); save(); } refresh(); });
+  });
+}
+
+/* ============================================================ checks */
+function checks() {
+  const E = [], W = [];
+  if (!S.team.trim()) E.push("Enter your learning team.");
+  FIELDS.forEach(([id, , label, , , opt]) => {
+    if (RATE_IDS.includes(id) || ["pat", "treat", "share", "price", "outside", "margin"].includes(id) || (id === "upfront" && upfrontGiven())) return;
+    const x = S.f[id];
+    if (opt && !has(x.v)) return;
+    if (!has(x.v)) E.push(`${label}: enter a number.`);
+    if (!x.src.trim()) E.push(`${label}: add a source.`);
+    if (!x.exp.trim()) E.push(`${label}: add an explanation.`);
+  });
+  // Step 3: one rate per transition ahead, one explanation and one source
+  rateIds(deal()).forEach(id => { const x = S.f[id];
+    if (!has(x.v) || num(x.v) <= 0 || num(x.v) > 100) E.push(`Step 3, ${rateLabel(id)}: enter a percentage between 0 and 100 (e.g. 45).`); });
+  if (!String(S.rateNote.exp || "").trim()) E.push("Step 3: add the explanation for your success rates.");
+  if (!firstUrl(S.rateNote.src) && deal().id !== "case3") E.push("Step 3: the source needs at least one link (https://…) to a source you opened.");
+  // Step 1: phase lengths (one explanation and one source for the whole timeline)
+  durPhases(deal()).forEach(k => { const x = (S.dur || {})[k] || {};
+    if (!has(x.v) || num(x.v) < (k === deal().stage ? 1 : 0) || !Number.isInteger(num(x.v))) E.push(`Step 1, ${PH_NAME[k][0].toUpperCase() + PH_NAME[k].slice(1)}: enter a whole number of years${k === deal().stage ? " (at least 1)" : ""}.`); });
+  if (!String(S.durNote.exp || "").trim()) E.push("Step 1: add the explanation for your timeline.");
+  if (!firstUrl(S.durNote.src) && deal().id !== "case3") E.push("Step 1: the source needs at least one link (https://…) to a source you opened.");
+  if (S.ph.lastIndexOf("Market") < 0 || S.ph.filter(p => p === "Market").length < (deal().mkt || MKT_YEARS)) E.push(`Step 1: the timeline is longer than ${N} years. Shorten a phase.`);
+  // Step 4: peak sales and the sales curve
+  const exempt = deal().id === "case3";
+  [["pat", "patients in the licensed territory", 1e12], ["treat", "share treated with a drug (%)", 100], ["share", "peak market share (%)", 100], ["price", "net price per patient per year ($)", 1e12]]
+    .forEach(([id, w, mx]) => { const v = num(S.f[id].v); if (isNaN(v) || v <= 0 || v > mx) E.push(`Step 4: enter the ${w}${mx === 100 ? " as a percentage between 0 and 100" : ""}.`); });
+  if (!String(S.salesNote.exp || "").trim()) E.push("Step 4: add the explanation for your sales.");
+  if (!firstUrl(S.salesNote.src) && !exempt) E.push("Step 4: the source needs at least one link (https://…) to a source you opened.");
+  // Step 5: R&D cost of each phase
+  durPhases(deal()).forEach(k => { const v = (S.rdPh || {})[k], nm = PH_NAME[k][0].toUpperCase() + PH_NAME[k].slice(1);
+    if (!has(v) || num(v) < 0) E.push(`Step 5, ${nm}: enter the R&D cost in $m (0 if none).`);
+    else if (num(v) > 0 && !S.ph.includes(k)) E.push(`Step 5, ${nm}: this phase has 0 years in Step 1, so its cost is not counted. Give it at least 1 year or move the cost.`); });
+  if (!String(S.rdNote.exp || "").trim()) E.push("Step 5: add the explanation for your R&D costs.");
+  if (!firstUrl(S.rdNote.src) && !exempt) E.push("Step 5: the source needs at least one link (https://…) to a source you opened.");
+  // Step 2: milestones and royalty
+  const sched = msSchedule(), msSum = sched.reduce((t, e) => t + (isNaN(e.amt) ? 0 : e.amt), 0), noLink = deal().id !== "case3";
+  sched.forEach(e => { const v = (S.msAmt || {})[e.k]; if (!has(v) || num(v) < 0) E.push(`Step 2, ${e.label}: enter an amount in $m (0 if none).`); });
+  if (deal().msDevReg !== undefined) { if (Math.abs(msSum - deal().msDevReg) > 0.05) E.push(`Step 2: your milestones add up to $${fmt(msSum, 1)}m; they must add up to the 8-K's $${fmt(deal().msDevReg, 1)}m of development and regulatory milestones.`); }
+  else if (deal().msTotal && msSum > deal().msTotal + 0.5) E.push(`Step 2: your milestones add up to $${fmt(msSum, 0)}m, more than the 8-K's total of $${fmt(deal().msTotal, 0)}m.`);
+  { const sm = salesMsOf(), pk = peakBuildOf(); if (sm > 0 && pk > 0 && sm > pk) W.push(`Step 2: the sales milestone ($${fmt(sm, 0)}m) is larger than your peak sales ($${fmt(pk, 0)}m), so the licensee loses money in that year. Is that plausible?`); }
+  if (!String(S.msNote || "").trim()) E.push("Step 2: explain your milestone split.");
+  else if (noLink && !firstUrl(S.msNote)) E.push("Step 2: the milestone explanation needs at least one link (https://…) to a source you opened.");
+  if (!has(S.roy) || num(S.roy) <= 0 || num(S.roy) > 50) E.push("Step 2: enter the royalty rate as a percentage between 0 and 50 (e.g. 8).");
+  if (!String(S.royNote || "").trim()) E.push("Step 2: explain your royalty rate.");
+  else if (noLink && !firstUrl(S.royNote)) E.push("Step 2: the royalty explanation needs at least one link (https://…) to a source you opened.");
+  const firstMkt = S.ph.indexOf("Market");
+
+  // pessimistic case
+  const T3 = S.ph.indexOf("Ph3");
+  if (T3 < 0) E.push("Part D: your timeline has no Phase 3 year, so the option cannot be valued.");
+  else if (T3 === 0) E.push("Part D: Phase 3 starts in Year 0, so there is nothing left to decide at the start of Phase 3. Check the asset's stage at signing.");
+  // links
+  const srcs = [...FIELDS.map(([id]) => S.f[id].src), S.msNote, S.royNote, S.rateNote.src, S.durNote.src, S.salesNote.src, S.rdNote.src];
+  srcs.forEach(s => { (String(s).match(/(^|\s)(www\.[^\s]+|[a-z0-9-]+\.(com|org|gov|edu|net)\/[^\s]*)/gi) || []).forEach(u => W.push(`Link "${u.trim()}" does not start with https:// so it will not be clickable. Paste the full link.`)); });
+  return { E, W };
+}
+
+/* ============================================================ the instructions document */
+const row3 = (label, val, x) => `<tr><td>${label}</td><td class="r">${val}</td><td class="src">${linkify(x.src)}</td><td class="exp">${esc(x.exp)}</td></tr>`;
+const head3 = `<tr><th>Item</th><th class="r">Value</th><th class="src">Source</th><th class="exp">Explanation</th></tr>`;
+const val = (id) => { const x = S.f[id], u = FIELDS.find(f => f[0] === id)[3]; return !has(x.v) ? "–" :
+  u === "%" ? num(x.v) + "%" : u === "$m" ? "$" + fmt(num(x.v)) + "m" : u === "$" ? "$" + fmt(num(x.v), 0) : u === "year" ? "Year " + num(x.v) + " (" + cal(num(x.v)) + ")" : fmt(num(x.v), 0); };
+function buildDoc() {
+  const d = deal(), T3 = S.ph.indexOf("Ph3");
+  let last = S.ph.indexOf("Market"); S.ph.forEach((p, t) => { if (has(S.rd[t]) || has(S.rev[t])) last = Math.max(last, t); });
+  const yrs = Array.from({ length: Math.max(last + 1, 1) }, (_, t) => t);
+  const foot = n => `<div class="tag">${esc(d.name)} · built by ${esc(S.team || "—")} · page ${n}</div>`;
+  const k8 = d.k8 ? `<a href="${d.k8}" target="_blank">${d.k8}</a>` : "(Case 3 handout)";
+  const peakBuild = peakBuildOf(), mk = d.mkt || MKT_YEARS, t0 = S.ph.indexOf("Market"), phName = k => PH_NAME[k][0].toUpperCase() + PH_NAME[k].slice(1);
+  const sched = msSchedule(), msTot = sched.reduce((t, e) => t + (isNaN(e.amt) ? 0 : e.amt), 0);
+  const tl = `<table class="tl"><tr><th>Year #</th>${yrs.map(t => `<th>${t}</th>`).join("")}</tr>
+    <tr><td>Calendar year</td>${yrs.map(t => `<td>${cal(t)}</td>`).join("")}</tr>
+    <tr><td>Phase</td>${yrs.map(t => `<td>${esc(S.ph[t])}</td>`).join("")}</tr>
+    <tr><td>R&D costs ($m)</td>${yrs.map(t => `<td>${has(S.rd[t]) ? fmt(num(S.rd[t])) : ""}</td>`).join("")}</tr>
+    <tr><td>Revenue ($m)</td>${yrs.map(t => `<td>${has(S.rev[t]) ? fmt(num(S.rev[t]), 0) : ""}</td>`).join("")}</tr></table>`;
+  let h = `<h2 class="pv noprint">Preview: the instructions the solving team will get (this is the PDF)</h2>`;
+  h += `<div class="page cover">${foot(1)}<h1>Licensing case: ${esc(d.name)}</h1>
+    <div style="font-size:16px;color:var(--mute)">Built by ${esc(S.team || "—")} · FINCB 8356 Financing Innovation in Healthcare · Spring 2027</div>
+    <p>The deal's 8-K: ${k8}</p>${introHtml(d, true)}
+    <h4>What you do</h4><ol>
+      <li>Read this case. Every number comes from the team that built it, with its source and its explanation. Open the links when you want to check them.</li>
+      <li>Open the Excel template that came with this PDF. The <b>Assumptions</b> tab holds the builders' inputs (<b>grey</b>). You work on the <b>Valuation</b> tab: fill in the <b>yellow</b> cells with formulas that refer to the Assumptions tab; the <b>green</b> cells are your answers.</li>
+      <li>Answer the questions on the last page.</li></ol>
+    <div class="callout"><b>Conventions (the same for every case)</b><ul style="margin:4px 0">
+      <li>All amounts in $ millions. Cash flows fall at the end of each year; Year 0 is not discounted. Discount rate: <b>12%</b>.</li>
+      <li>Probability: 100% in Year 0. In the first year of each new phase, multiply by that transition's success rate. Every cash flow in a year, including R&D costs and milestones, is multiplied by that year's probability.</li>
+      <li>Licensee cash flow = profit (margin × revenue) − R&D costs − upfront and milestones − royalties. Licensor cash flow = upfront and milestones + royalties.</li>
+      <li>Royalties = the royalty rate × each year's revenue, paid in every sales year. Each milestone is paid in the year shown, and is multiplied by that year's probability like every other cash flow. The sales milestone is paid the first year sales reach the peak.</li></ul></div></div>`;
+  h += `<div class="page">${foot(2)}<h3>Timeline and deal terms</h3>${timelineSvg()}${termsHtml(d, true)}</div>`;
+  h += `<div class="page">${foot(3)}<h3>Step 2 · Milestones and royalty</h3>
+    <p><b>Upfront payment:</b> $${fmt(upfrontOf())}m in Year 0 (${d.y0})${upfrontGiven() ? ", given in the 8-K" : ""}.</p>
+    <h4>Milestone payments${d.msTotal ? ` (the 8-K's total is $${fmt(d.msTotal)}m)` : ""}</h4>
+    ${(() => { const c = S.comp || {}, used = sched.some(e => has(c[e.k])); return `<table class="d"><tr><th>Event</th><th class="r">Paid in</th><th class="r">Amount</th>${used ? `<th class="r">Comparable deal ($m)</th>` : ""}</tr>
+      ${sched.map(e => `<tr><td>${e.label}</td><td class="r">${cal(e.yr)} (Year ${e.yr})</td><td class="r">$${fmt(e.amt)}m</td>${used ? `<td class="r">${has(c[e.k]) ? fmt(num(c[e.k])) : "–"}</td>` : ""}</tr>`).join("")}
+      ${salesMsOf() > 0 ? `<tr><td>Sales milestone (${d.msSales !== undefined ? "given in the 8-K" : "the rest of the total"}), paid the first year sales reach the peak</td><td class="r">${peakYear() >= 0 ? `${cal(peakYear())} (Year ${peakYear()})` : "–"}</td><td class="r">$${fmt(salesMsOf())}m</td>${used ? "<td></td>" : ""}</tr>` : ""}
+      ${used && has(c.total) ? `<tr><td colspan="3">Comparable deal's total milestones (including sales milestones)</td><td class="r">${fmt(num(c.total))}</td></tr>` : ""}</table>`; })()}
+    <p><b>Why this split.</b> ${linkify(S.msNote)}</p>
+    <h4>Royalty rate: ${has(S.roy) ? num(S.roy) + "% of net sales" : "–"}, paid in every sales year</h4>
+    <p><b>Why this rate.</b> ${linkify(S.royNote)}</p></div>`;
+  const durTable = `<table class="d"><tr>${durPhases(d).map(k => `<th class="r">${PH_NAME[k][0].toUpperCase() + PH_NAME[k].slice(1)}</th>`).join("")}</tr>
+    <tr>${durPhases(d).map(k => `<td class="r">${num(S.dur[k]?.v) || 0} yr${num(S.dur[k]?.v) === 1 ? "" : "s"}</td>`).join("")}</tr></table>
+    <p><b>Explanation.</b> ${esc(S.durNote.exp)}</p><p><b>Source.</b> ${linkify(S.durNote.src)}</p>`;
+  h += `<div class="page">${foot(4)}<h3>Development: timeline, chance of success, R&D costs</h3><h4 style="margin-top:0">The R&D timeline (Step 1)</h4>${durTable}<h4>The chance of moving on (Step 3)</h4>
+    <table class="d"><tr>${rateIds(d).map(id => `<th class="r">${rateLabel(id)}</th>`).join("")}</tr>
+    <tr>${rateIds(d).map(id => `<td class="r">${val(id)}</td>`).join("")}</tr></table>
+    <p><b>Explanation.</b> ${esc(S.rateNote.exp)}</p><p><b>Source.</b> ${linkify(S.rateNote.src)}</p>
+    <h4>R&D costs (Step 5): the cost of each phase, spread evenly over its years</h4>
+    <table class="d"><tr><th></th>${durPhases(d).map(k => `<th class="r">${phName(k)}</th>`).join("")}<th class="r">Total</th></tr>
+      <tr><td>Cost ($m)</td>${durPhases(d).map(k => `<td class="r">${has(S.rdPh[k]) ? fmt(num(S.rdPh[k])) : "–"}</td>`).join("")}<td class="r">${fmt(durPhases(d).reduce((a, k) => a + (num(S.rdPh[k]) || 0), 0))}</td></tr></table>
+    <p><b>Explanation.</b> ${esc(S.rdNote.exp)}</p><p><b>Source.</b> ${linkify(S.rdNote.src)}</p></div>`;
+  h += `<div class="page">${foot(5)}<h3>Step 4 · Sales, and the profit margin</h3>
+    <table class="d"><tr><th class="r">Patients in the licensed territory</th><th class="r">Share treated with a drug</th><th class="r">Peak market share</th><th class="r">Net price per patient per year</th><th class="r">Peak sales (product)</th></tr>
+      <tr>${["pat", "treat", "share", "price"].map(id => `<td class="r">${val(id)}</td>`).join("")}<td class="r"><b>$${fmt(peakBuild)}m</b></td></tr></table>
+    <p><b>Explanation.</b> ${esc(S.salesNote.exp)}</p><p><b>Source.</b> ${linkify(S.salesNote.src)}</p>
+    <p>Revenue = peak sales × the course's launch curve (${curveOf().map(c => Math.round(c * 100) + "%").join(", ")} of peak in sales years 1–${mk}).</p>
+    <h4>Timeline, R&D costs and revenue by year ($m)</h4>${tl}
+    <p><b>Given for every team:</b> profit margin ${marginOf()}% of revenue, before royalties; discount rate 12%.</p></div>`;
+  h += `<div class="page">${foot(6)}<h3>Part D · The pessimistic case and the option to stop</h3>
+    <p>In the pessimistic case, peak sales are <b>half</b> the builders' estimate (given for every team).</p>
+    <div class="callout"><ul style="margin:2px 0">
+      <li>At the start of Phase 3 (<b>Year ${T3 >= 0 ? T3 + " (" + cal(T3) + ")" : "?"}</b>), the licensee learns which case holds: the pessimistic case with probability <b>50%</b>, the base case otherwise.</li>
+      <li>In the pessimistic case revenue in every sales year is half, so royalties are half, and the sales milestone is half; the profit margin, R&D costs and the other milestones stay as in the base case.</li>
+      <li><b>Without the option</b>, the licensee continues in both cases. <b>With the option</b>, the licensee can stop (terminate the license) at the start of Phase 3 in the pessimistic case: from that year on it pays nothing more (no R&D, milestones or royalties), and the licensor receives nothing more.</li>
+      <li>"NPV at the start of Phase 3" counts the cash flows from that year on, discounted to that year, given that the drug has reached Phase 3 (probability 100% in that year).</li></ul></div></div>`;
+  h += `<div class="page">${foot(7)}<h3>Questions</h3>
+    <div class="q"><b>Q1. Licensee.</b> What are the licensee's (${esc(d.licensee)}) expected cash flows by year, and its NPV at Year 0?</div>
+    <div class="q"><b>Q2. Licensor.</b> What are the licensor's (${esc(d.licensor)}) expected cash flows by year, and its NPV at Year 0?</div>
+    <div class="q"><b>Q3. Split.</b> How is the total NPV split between the two? Does the split look reasonable given who bears the costs and the risk?</div>
+    <div class="q"><b>Q4. The option.</b> (a) For the base case and the pessimistic case, what are the licensee's and the licensor's NPVs at the start of Phase 3?
+      (b) With the option, does the licensee stop in the pessimistic case? (c) What is each party's value at Year 0, with and without the option?
+      What is the option worth to the licensee, and what does it cost the licensor?</div>
+    <div class="q"><b>Q5. Question the builders.</b> In a short memo (one page at most), name the two inputs you trust least. For each, say why, propose your own number with a source,
+      and say how your answers to Q1–Q4 change.</div></div>`;
+  document.getElementById("docwrap").innerHTML = h;
+}
+
+/* ============================================================ the Excel template (ExcelJS) */
+const XC = { title: "2E3D52", sec: "3E5675", sec2: "6B7079", tab: "6F8F78", sum: "B5552D", input: "FFF2CC", given: "F2F2F2", result: "D6F0E8" };   // Corporate Finance slide palette
+const COL = i => { let s = ""; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+async function buildXlsx() {
+  const wb = new ExcelJS.Workbook(); const d = deal(), LASTC = COL(N), YC = Array.from({ length: N }, (_, t) => COL(t + 1));
+  let ws;   // the helpers below write to the current tab
+  const newTab = name => { ws = wb.addWorksheet(name, { views: [{ showGridLines: false, state: "frozen", xSplit: 1 }] });
+    ws.getColumn(1).width = 50; YC.forEach((c, i) => ws.getColumn(i + 2).width = i < 2 ? 12 : 9.5);
+    ws.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 }; r = 1; };
+  const thin = { style: "thin", color: { argb: "FFBFBFBF" } }, med = { style: "medium", color: { argb: "FF000000" } };
+  const box = s => ({ left: s, right: s, top: s, bottom: s });
+  let r = 1;   // current row on the current tab
+  const header = (text, color = XC.sec, size = 11) => { ws.mergeCells(`A${r}:${LASTC}${r}`); const c = ws.getCell(`A${r}`); c.value = text;
+    c.font = { name: "Calibri", size, bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + color } };
+    c.alignment = { vertical: "middle", indent: 1 }; ws.getRow(r).height = 18; r++; };
+  const label = (rr, text, col = "A", bold = true) => { const c = ws.getCell(`${col}${rr}`); c.value = text; c.font = { name: "Calibri", size: 10, bold };
+    c.alignment = { vertical: "middle", wrapText: true }; c.border = box({ style: "thin", color: { argb: "FF000000" } }); };
+  const put = (ref, kind, value = null, numFmt = "#,##0.0", align) => { const c = ws.getCell(ref); c.value = value; c.numFmt = numFmt;
+    c.font = { name: "Calibri", size: 10, bold: kind === "result" }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + XC[kind] } };
+    c.border = box(kind === "result" ? med : thin); c.alignment = { horizontal: align || (typeof value === "string" ? "left" : "right"), vertical: "middle", wrapText: typeof value === "string" }; };
+  const textCell = (rr, a, b, text) => { ws.mergeCells(`${a}${rr}:${b}${rr}`); const u = firstUrl(text);
+    const c = ws.getCell(`${a}${rr}`); c.value = u ? { text: String(text), hyperlink: u } : (text || "");
+    c.font = { name: "Calibri", size: 9.5, color: u ? { argb: "FF1A4FA0" } : undefined, underline: !!u };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + XC.given } }; c.alignment = { vertical: "top", wrapText: true }; c.border = box(thin); };
+  const heads = (cols, color = XC.tab) => { cols.forEach(([rng, t]) => { const [a, b] = rng.split(":"); if (b) ws.mergeCells(`${a}${r}:${b}${r}`);
+    const c = ws.getCell(`${a}${r}`); c.value = t; c.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + color } }; c.alignment = { horizontal: "center", vertical: "middle" }; }); r++; };
+  const note = text => { ws.mergeCells(`A${r}:${LASTC}${r}`); const c = ws.getCell(`A${r}`); c.value = text;
+    c.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF595959" } }; c.alignment = { wrapText: true, vertical: "middle" }; ws.getRow(r).height = 30; r++; };
+  const srcExp = (src, exp) => { textCell(r, "D", "K", src); textCell(r, "L", LASTC, exp); ws.getRow(r).height = Math.min(90, 15 * Math.max(2, Math.ceil(Math.max(String(src).length / 70, String(exp).length / 80)))); };
+  const given = (text, v, numFmt, unit, x) => { label(r, text); put(`B${r}`, "given", v, numFmt); ws.getCell(`C${r}`).value = unit;
+    ws.getCell(`C${r}`).font = { name: "Calibri", size: 9, color: { argb: "FF595959" } }; if (x) srcExp(x.src, x.exp); r++; };
+  const F = id => S.f[id];
+  const pctv = x => has(x) ? num(x) / 100 : null, nv = x => has(x) ? num(x) : null;
+  const grid = (rows, phaseLabel = "Phase") => {
+    label(r, "Year #"); YC.forEach((c, t) => put(`${c}${r}`, "given", t, "0", "center")); r++;
+    label(r, "Calendar year"); YC.forEach((c, t) => put(`${c}${r}`, "given", cal(t), "0", "center")); r++;
+    label(r, phaseLabel); YC.forEach((c, t) => put(`${c}${r}`, "given", S.ph[t] || "", "@", "center")); r++;
+    rows.forEach(([t, kind, numFmt, vals, link]) => { label(r, t); YC.forEach((c, i) => put(`${c}${r}`, kind,
+      link && S.ph[i] ? { formula: `Assumptions!${c}${link}`, result: vals && vals[i] !== null ? vals[i] : 0 } : vals ? vals[i] : null, numFmt)); r++; });
+  };
+
+  const info = rows => rows.forEach(([a, b, input]) => { label(r, a); ws.mergeCells(`B${r}:K${r}`); const c = ws.getCell(`B${r}`);
+      c.value = a === "8-K" && b ? { text: b, hyperlink: b } : b; c.font = a === "8-K" ? { color: { argb: "FF1A4FA0" }, underline: true } : { name: "Calibri", size: 10 };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + (input ? XC.input : XC.given) } }; r++; });
+  const T3 = S.ph.indexOf("Ph3");
+
+  /* ---------------- tab 1: Assumptions (everything the builders give) ---------------- */
+  newTab("Assumptions");
+  header(`Assumptions · ${d.name}`, XC.title, 14);
+  info([["Case built by", S.team], ["Deal: licensee ← licensor", `${d.licensee} ← ${d.licensor}`], ["8-K", d.k8], ["Year 0", String(d.y0)]]);
+  note("All amounts in $ millions. Every cell on this tab is the builders' input (GREY): do not change it. Do your valuation on the Valuation tab, with formulas that refer to these cells. Read the PDF instructions first: they give the conventions.");
+  r++; header("STEP 1: R&D TIMELINE");
+  heads([["A", "Item"], ["B", "Value"], ["C", "Unit"], ["D:K", "Source"], [`L:${LASTC}`, "Explanation"]], XC.sec2);
+  durPhases(d).forEach(k => given(`${PH_NAME[k][0].toUpperCase() + PH_NAME[k].slice(1)} (years)`, nv(S.dur[k]?.v), "0", "years", null));
+  label(r, "R&D timeline: source / explanation"); srcExp(S.durNote.src, S.durNote.exp); r++;
+  r++; header("STEP 2: MILESTONES AND ROYALTY");
+  heads([["A", "Item"], ["B", "Value"], ["C", "Unit"], ["D:K", "Source"], [`L:${LASTC}`, "Explanation"]], XC.sec2);
+  given("Upfront payment (Year 0)", upfrontGiven() ? d.upfront : nv(F("upfront").v), "#,##0.0", "$ millions", upfrontGiven() ? { src: "8-K, Item 1.01: " + d.k8, exp: "Given in the 8-K" } : F("upfront"));
+  heads([["A", "Milestone (each paid in the first year of its phase; approval in the first sales year)"], ["B", "Year #"], ["C", "Amount"]]);
+  msSchedule().forEach(e => { label(r, e.label, "A", false); put(`B${r}`, "given", e.yr, "0", "center"); put(`C${r}`, "given", isNaN(e.amt) ? null : e.amt); r++; });
+  if (salesMsOf() > 0) { label(r, "Sales milestone (paid the first year sales reach the peak)", "A", false); put(`B${r}`, "given", peakYear(), "0", "center"); put(`C${r}`, "given", salesMsOf()); r++; }
+  label(r, "Why this split"); textCell(r, "B", LASTC, S.msNote); ws.getRow(r).height = 60; r++;
+  given("Royalty rate on net sales (every sales year)", has(S.roy) ? num(S.roy) / 100 : null, "0.0%", "%", null);
+  label(r, "Why this rate"); textCell(r, "B", LASTC, S.royNote); ws.getRow(r).height = 60; r++;
+  r++; header("STEP 3: THE CHANCE OF MOVING ON");
+  rateIds(d).forEach(id => given(rateLabel(id), pctv(F(id).v), "0.0%", "probability", null));
+  label(r, "Success rates: source / explanation"); srcExp(S.rateNote.src, S.rateNote.exp); r++;
+  r++; header("STEP 4: PEAK SALES");
+  heads([["A", "Item"], ["B", "Value"], ["C", "Unit"], ["D:K", "Source"], [`L:${LASTC}`, "Explanation"]], XC.sec2);
+  given("Patients in the licensed territory", nv(F("pat").v), "#,##0", "patients", null);
+  given("Share of patients treated with a drug", pctv(F("treat").v), "0.0%", "%", null);
+  given("Peak market share", pctv(F("share").v), "0.0%", "%", null);
+  given("Net price per patient per year", nv(F("price").v), "#,##0", "$", null);
+  label(r, "Sales: source / explanation"); srcExp(S.salesNote.src, S.salesNote.exp); r++;
+  r++; header("STEP 5: R&D COSTS BY PHASE (each spread evenly over its years)");
+  durPhases(d).forEach(k => given(`${PH_NAME[k][0].toUpperCase() + PH_NAME[k].slice(1)}: total R&D cost`, nv((S.rdPh || {})[k]), "#,##0.0", "$ millions", null));
+  label(r, "R&D costs: source / explanation"); srcExp(S.rdNote.src, S.rdNote.exp); r++;
+  r++; header("GIVEN FOR EVERY TEAM");
+  heads([["A", "Item"], ["B", "Value"], ["C", "Unit"]], XC.sec2);
+  given("Profit margin (before royalties)", marginOf() / 100, "0%", "%", null);
+  given("Discount rate", R, "0%", "%", null);
+  given("Pessimistic case: peak sales and revenue, as a share of the base case", PESS_SALES, "0%", "%", null);
+  given("Pessimistic case: sales milestone, as a share of the base case", PESS_SALES, "0%", "%", null);
+  given("Probability of the pessimistic case", PPESS, "0%", "probability", null);
+  given("Start of Phase 3: when the case is revealed (Year #)", T3 >= 0 ? T3 : null, "0", "Year #", null);
+
+  /* ---------------- tab 2: Valuation (the solvers' template) ---------------- */
+  const inTl = a => a.map((v, t) => S.ph[t] ? v : null);
+  const revY = inTl(S.rev.map(x => nv(x) ?? 0)), rdY = inTl(S.rd.map(x => nv(x) ?? 0));
+  const msY = inTl(Array.from({ length: N }, (_, t) => (t === 0 ? (upfrontOf() || 0) : 0) + msSchedule().reduce((a, e) => a + (e.yr === t && !isNaN(e.amt) ? e.amt : 0), 0)));
+  newTab("Valuation");
+  header(`Valuation · ${d.name}`, XC.title, 14);
+  info([["Case built by", S.team], ["Solved by (your team)", "", true]]);
+  note("All amounts in $ millions. GREY rows are filled in from the builders' inputs: revenue (base case), R&D costs, and the upfront and milestones without the sales milestone. YELLOW: you fill in (the sales milestone, royalties, profit, probabilities, cash flows), with formulas that refer to the Assumptions tab. GREEN: your answers. Discount rate 12%.");
+
+  r++; header("Q1. LICENSEE VALUATION", XC.sum);
+  grid([["Revenue", "given", "#,##0.0", revY], ["R&D costs", "given", "#,##0.0", rdY], ["Upfront and milestones to the licensor (without the sales milestone)", "given", "#,##0.0", msY],
+        ["Sales milestone to the licensor", "input"], ["Royalties to the licensor", "input"], ["Profit (margin × revenue)", "input"],
+        ["Probability (cumulative)", "input", "0.0%"], ["Expected CF", "input"]]);
+  label(r, "Licensee NPV at Year 0"); put(`B${r}`, "result"); r += 2;
+  header("Q2. LICENSOR VALUATION", XC.sum);
+  grid([["Upfront and milestones received (without the sales milestone)", "given", "#,##0.0", msY], ["Sales milestone received", "input"], ["Royalties received", "input"],
+        ["Probability (cumulative)", "input", "0.0%"], ["Expected CF", "input"]]);
+  label(r, "Licensor NPV at Year 0"); put(`B${r}`, "result"); r += 2;
+  header("Q3. VALUE SPLIT", XC.sum);
+  label(r, "Total NPV"); put(`B${r}`, "result"); r++; label(r, "Licensee %"); put(`B${r}`, "result", null, "0.0%"); r++;
+  label(r, "Licensor %"); put(`B${r}`, "result", null, "0.0%"); r += 2;
+
+  header("Q4. THE PESSIMISTIC CASE AND THE OPTION TO STOP AT THE START OF PHASE 3", XC.sum);
+  note(`The pessimistic case (half the peak sales and half the sales milestone, probability 50%) is revealed at the start of Phase 3, Year ${T3 >= 0 ? T3 : "?"}. Its inputs are on the Assumptions tab.`);
+  ["base", "pessimistic"].forEach(c => {
+    r++; header(`NPV at the start of Phase 3, ${c} case (fill the years from Year ${T3 >= 0 ? T3 : "?"} on)`);
+    grid([["R&D costs", "given", "#,##0.0", rdY], ["Milestones to the licensor (without the sales milestone)", "given", "#,##0.0", msY], ["Revenue", "input"],
+          ["Sales milestone to the licensor", "input"], ["Royalties to the licensor", "input"], ["Profit", "input"],
+          ["Probability (100% at the start of Phase 3)", "input", "0.0%"], ["Licensee expected CF", "input"], ["Licensor expected CF", "input"]]);
+    label(r, `Licensee NPV at the start of Phase 3, ${c} case`); put(`B${r}`, "result"); r++;
+    label(r, `Licensor NPV at the start of Phase 3, ${c} case`); put(`B${r}`, "result"); r++;
+    if (c === "pessimistic") { label(r, "With the option, does the licensee stop in the pessimistic case? (Yes / No)"); put(`B${r}`, "input", null, "@", "center"); r++; }
+  });
+  r++; header("Value at Year 0");
+  label(r, "Probability of reaching Phase 3"); put(`B${r}`, "input", null, "0.0%"); r++;
+  label(r, "Licensee: PV at Year 0 of expected CFs before Phase 3"); put(`B${r}`, "input"); r++;
+  label(r, "Licensor: PV at Year 0 of expected CFs before Phase 3"); put(`B${r}`, "input"); r++;
+  heads([["A", "Value at Year 0"], ["B", "Without option"], ["C", "With option"]], XC.sum);
+  ["Licensee", "Licensor", "Total"].forEach(t => { label(r, t); put(`B${r}`, "result"); put(`C${r}`, "result"); r++; });
+  label(r, "Value of the option to the licensee (with − without)"); put(`C${r}`, "result"); r++;
+  label(r, "Cost of the option to the licensor (with − without)"); put(`C${r}`, "result"); r++;
+  return wb;
+}
+
+/* ============================================================ refresh, buttons */
+function refresh() {
+  const { E, W } = checks();
+  document.getElementById("checkCount").innerHTML = E.length ? `<span class="err">${E.length} problem${E.length > 1 ? "s" : ""} to fix (see Checks)</span>` : `<span class="okmsg">No problems found</span>`;
+  document.getElementById("checks").innerHTML = (E.length ? E.map(e => `<li class="err">${esc(e)}</li>`).join("") : `<li class="okmsg">No problems found. Read the preview below as the solving team would.</li>`) +
+    W.map(w => `<li class="warn">${esc(w)}</li>`).join("");
+  const d = deal();
+  const g = givens(d);
+  document.getElementById("tlbox").innerHTML = `<div class="tlhead"><h2>${esc(d.name)} · Timeline</h2>
+      <button id="tlToggle">${document.getElementById("tlbox").classList.contains("min") ? "Show timeline" : "Hide timeline"}</button></div>
+    <div class="hint tlgiven" style="font-size:13.5px;font-style:normal">Signed in ${d.y0} (Year 0) with the drug in ${g.stageName}. Your timeline (Step 1): ${g.spans.join(", ")}.
+      Sales start in ${g.launchYear} and are modeled for ${g.mkt} years, through ${g.endYear}. R&D squares, payment dots and revenue bars fill in as you go through the steps.</div>${timelineSvg()}`;
+  document.getElementById("termsbox").innerHTML = `<h2>The deal</h2>${termsHtml(d, false)}
+    <p style="margin-top:10px"><b>Your task.</b> You are building a case for another team. Using only your PDF and Excel template, they value this license from both sides:
+      <b>${esc(d.licensee)}</b>, the licensee, and <b>${esc(d.licensor)}</b>, the licensor. Fill in the parts below: every number with a source and an explanation, so they can follow and check it.</p>`;
+  document.getElementById("k8link").innerHTML = d.k8 ? `8-K: <a href="${d.k8}" target="_blank">${d.k8}</a>` : "Case 3 handout";
+  document.querySelectorAll(".cy").forEach((el, t) => el.textContent = cal(t));
+  { const g2 = givens(d); document.getElementById("t3y").textContent = g2.t3 >= 0 ? g2.t3Year : "–";
+    document.getElementById("launchY").textContent = g2.launchYear; document.getElementById("endY").textContent = g2.endYear; }
+  { const tot = msSumOf(), el = document.getElementById("msTot"), dv = deal().msDevReg, T = deal().msTotal;
+    el.textContent = "$" + fmt(tot, dv !== undefined ? 1 : 0) + "m";
+    el.style.color = dv !== undefined ? (Math.abs(tot - dv) <= 0.05 ? "var(--ok)" : "#b00020") : T ? (tot <= T + 0.5 ? "var(--ok)" : "#b00020") : "";
+    const sm = salesMsOf(), py = peakYear();
+    document.getElementById("msSales").textContent = "$" + fmt(sm, sm % 1 ? 1 : 0) + "m";
+    document.getElementById("msSalesYr").textContent = py >= 0 ? `${cal(py)} (Year ${py}), the first year at peak` : ""; }
+  { const ids = rateIds(d), cc = cumChance(d);
+    ids.forEach((id, i) => { const el = document.getElementById("rc_" + id); if (el) el.textContent = pct(cc[i]); }); }
+  { const set_ = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+    const pk = peakBuildOf(), av = avgSales(), sp = salesPath();
+    set_("peakBuild", isNaN(pk) ? "–" : "$" + fmt(pk, 0) + "m");
+    sp.forEach((v, i) => set_("sp_" + i, isNaN(v) ? "–" : "$" + fmt(v, 0) + "m"));
+    set_("avgSales", isNaN(av) ? "–" : "$" + fmt(av, 0) + "m"); set_("avgSales2", isNaN(av) ? "–" : "$" + fmt(av, 0) + "m");
+    let tot = 0, btot = 0; durPhases(d).forEach(k => { const y = num(S.dur[k]?.v) || 0, v = num((S.rdPh || {})[k]);
+      if (!isNaN(v)) tot += v; set_("rdpy_" + k, isNaN(v) ? "–" : y > 0 ? fmt(v / y) : "–");
+      const b = LL_GAMMA * av * y; if (!isNaN(b)) btot += b; set_("rdb_" + k, isNaN(av) ? "–" : "$" + fmt(b, 0) + "m"); });
+    set_("rdTot", "$" + fmt(tot, 0) + "m"); set_("rdbTot", isNaN(av) ? "–" : "$" + fmt(btot, 0) + "m");
+     }
+  buildDoc();
+}
+function showKey() {
+  const k = results(), el = document.getElementById("key"); el.style.display = "block";
+  el.innerHTML = `<h2>Instructor key</h2><table class="in" style="width:auto;font-size:14px">
+    <tr><td>Licensee NPV at Year 0</td><td class="calc">${fmt(k.lic, 2)}</td></tr><tr><td>Licensor NPV at Year 0</td><td class="calc">${fmt(k.lor, 2)}</td></tr>
+    <tr><td>Total</td><td class="calc">${fmt(k.tot, 2)}</td></tr><tr><td>Licensee % / Licensor %</td><td class="calc">${pct(k.lic / k.tot)} / ${pct(k.lor / k.tot)}</td></tr>
+    ${k.T3 >= 0 && k.pT3 !== undefined ? `<tr><td>Start of Phase 3 (Year #) · P(reach)</td><td class="calc">${k.T3} · ${pct(k.pT3, 2)}</td></tr>
+    <tr><td>At start of Ph3, base: licensee / licensor</td><td class="calc">${fmt(k.bLic, 2)} / ${fmt(k.bLor, 2)}</td></tr>
+    <tr><td>At start of Ph3, pessimistic: licensee / licensor</td><td class="calc">${fmt(k.pLic, 2)} / ${fmt(k.pLor, 2)}</td></tr>
+    <tr><td>Licensee stops in the pessimistic case?</td><td class="calc">${k.stop ? "Yes" : "No"}</td></tr>
+    <tr><td>PV before Phase 3: licensee / licensor</td><td class="calc">${fmt(k.preLic, 2)} / ${fmt(k.preLor, 2)}</td></tr>
+    <tr><td>Without option: licensee / licensor / total</td><td class="calc">${fmt(k.woLic, 2)} / ${fmt(k.woLor, 2)} / ${fmt(k.woLic + k.woLor, 2)}</td></tr>
+    <tr><td>With option: licensee / licensor / total</td><td class="calc">${fmt(k.wLic, 2)} / ${fmt(k.wLor, 2)} / ${fmt(k.wLic + k.wLor, 2)}</td></tr>
+    <tr><td>Option value to licensee · cost to licensor</td><td class="calc">${fmt(k.wLic - k.woLic, 2)} · ${fmt(k.wLor - k.woLor, 2)}</td></tr>` : ""}</table>`;
+}
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+const fileBase = () => `DealChallenge_${(S.team || "team").replace(/[^A-Za-z0-9]+/g, "")}_${deal().id}`;
+document.getElementById("bPdf").onclick = () => { const { E } = checks();
+  if (E.length && !confirm(`There are still ${E.length} problem(s) in the Checks panel. The solving team may not be able to do the case. Download anyway?`)) return;
+  document.title = fileBase(); window.print(); document.title = "Deal Challenge · FINCB 8356"; };
+document.getElementById("bXlsx").onclick = async () => { const wb = await buildXlsx(); const buf = await wb.xlsx.writeBuffer();
+  download(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), fileBase() + "_template.xlsx"); };
+/* save / upload entries as a plain text file: a short header, then the entries (JSON) */
+function entriesText() {
+  return `Deal Challenge 2027 (FINCB 8356): saved entries\nTeam: ${S.team || "-"}\nDeal: ${deal().name}\nSaved: ${new Date().toLocaleString("en-US")}\n` +
+    `To fill the page in again, use "Upload your previous entries" and pick this file. Do not edit below this line.\n\n` + JSON.stringify(S, null, 1);
+}
+function parseEntries(text) { const a = text.indexOf("{"), b = text.lastIndexOf("}"); if (a < 0 || b < a) throw new Error("no entries found");
+  return merge(JSON.parse(text.slice(a, b + 1))); }
+document.getElementById("bSave").onclick = () => download(new Blob([entriesText()], { type: "text/plain" }), fileBase() + "_entries.txt");
+document.getElementById("fLoad").onchange = e => { const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { let T; try { T = parseEntries(t); } catch (err) { alert("This file does not contain saved entries from this page. Pick the text file made by \"Save your current entries\"."); return; }
+    if (!confirm(`Replace what is on the page with the entries in ${f.name}?`)) return;
+    S = T; save(); buildForm(); refresh(); }).finally(() => { e.target.value = ""; }); };
+document.getElementById("bClear").onclick = () => { if (!confirm("Clear all your entries? Your team name and deal stay. (Save your current entries first if you want to keep them.)")) return;
+  const keep = { team: S.team, deal: S.deal }; S = Object.assign(blank(), keep); S.dur = defaultDur(deal()); save(); buildForm(); refresh(); };
+document.getElementById("bDemo").onclick = () => { if (confirm("Replace your entries with the Case 3 example?")) { S = example(); save(); buildForm(); refresh(); } };
+/* Step 2 helper: apply a comparable deal's milestone proportions.
+   8-K states development + regulatory: split that amount in the comparable's proportions among its event amounts.
+   8-K gives one total: each event gets the comparable's share of its total; the rest is the sales milestone. */
+document.getElementById("secA").addEventListener("click", e => {
+  if (e.target.id !== "bApplyComp") return;
+  const d = deal(), T = msTargetOf(), sched = msSchedule(), c = S.comp || {}, split = d.msDevReg !== undefined;
+  const evSum = sched.reduce((t, x) => t + (num(c[x.k]) || 0), 0), ct = split ? evSum : has(c.total) ? num(c.total) : evSum;
+  if (!T) { alert("This deal has no milestone total from the 8-K yet."); return; }
+  if (!(evSum > 0)) { alert("Enter the comparable deal's amounts first (at least one event)."); return; }
+  if (!split && evSum > ct + 0.5) { alert("The comparable's event amounts add up to more than its total. Check the numbers."); return; }
+  const amt = {}; sched.forEach(x => amt[x.k] = String(Math.round((num(c[x.k]) || 0) / ct * T * 10) / 10));
+  if (split) { const used = sched.reduce((t, x) => t + num(amt[x.k]), 0), last = sched[sched.length - 1].k; amt[last] = String(Math.round((num(amt[last]) + T - used) * 10) / 10); }
+  S.msAmt = Object.assign({}, S.msAmt, amt); save(); buildForm(); refresh();
+  document.getElementById("compMsg").textContent = split ? ` Applied: the $${fmt(T, 1)}m is split in the comparable's proportions.`
+    : ` Applied: the rest, $${fmt(salesMsOf(), 1)}m (the comparable's share of sales milestones), is the sales milestone.`;
+});
+/* the timeline stays on top while scrolling: compact once stuck, and it can be hidden */
+document.getElementById("tlbox").addEventListener("click", e => { if (e.target.id !== "tlToggle") return;
+  const b = document.getElementById("tlbox"); b.classList.toggle("min"); e.target.textContent = b.classList.contains("min") ? "Show timeline" : "Hide timeline"; });
+function markStuck() { document.getElementById("tlbox").classList.toggle("stuck", document.getElementById("tlsentinel").getBoundingClientRect().top < 0); }
+window.addEventListener("scroll", markStuck, { passive: true }); window.addEventListener("resize", markStuck);
+
+/* ============================================================ Case 3 example (self-test: biotech NPV 28.90, university 19.97) */
+function example() {
+  const T = blank(), c3 = "Case 3, licensing_sublicensing.xlsx, Licensing Deals tab";
+  Object.assign(T, { team: "Example", deal: "case3" }); T.dur = defaultDur(EXAMPLE_DEAL);
+  const f = (id, v, src, exp) => T.f[id] = { v: String(v), src, exp };
+  f("upfront", 5, c3 + ", row 5 (Year 0)", "Paid at signing.");
+  ["Ph1", "Ph2", "Ph3", "Filing"].forEach(k => T.dur[k] = { v: String({ Ph1: 2, Ph2: 2, Ph3: 3, Filing: 1 }[k]) });
+  T.durNote = { src: c3 + ", row 2 (Phases)", exp: "As in the case: Phase I in Years 0–1, Phase II in Years 2–3, Phase III in Years 4–6, approval and commercialization in Year 7." };
+  f("p12", 50, c3 + ", B8", "Given in the case."); f("p23", 25, c3 + ", B9", "Given in the case.");
+  f("p3f", 40, c3 + ", B10 (Phase III to Approve)", "Case 3 applies Phase III to Approve at the App & Com year, which we call Filing.");
+  f("pfa", 100, "Case 3 has no separate filing risk", "Already in the 40% above.");
+  T.rateNote = { src: c3 + ", B8–B10", exp: "As given in the case: Phase I → II 50%, Phase II → III 25%, Phase III → approval 40% (applied in our Filing year); no separate filing risk, so Filing → Approval is 100%." };
+  f("pat", 200000, "Illustration only", "Chosen so the build-up gives the case's peak of $4,000m.");
+  f("treat", 50, "Illustration only", "As above."); f("share", 40, "Illustration only", "As above."); f("price", 100000, "Illustration only", "As above.");
+  T.msAmt = { Ph2: "10", Ph3: "20", Filing: "40", Appr: "0" };
+  T.msNote = c3 + ", row 5: $10m at Phase II (Year 2), $20m at Phase III (Year 4), $40m in the App & Com year (Year 7, our Filing year).";
+  T.roy = "4"; T.royNote = c3 + ", E7: one flat 4% royalty.";
+  T.rdPh = { Ph1: "12", Ph2: "20", Ph3: "60", Filing: "100" };   // 6, 6, 10, 10, 20, 20, 20, 100 by year
+  T.rdNote = { src: c3 + ", row 3", exp: "R&D costs as given: $6m a year in Phase I, $10m in Phase II, $20m in Phase III, $100m in the App & Com year." };
+  T.salesNote = { src: c3 + ", row 4", exp: "The four build-up numbers are an illustration chosen to give the case's peak of $4,000m; the example's curve reproduces the case's revenue." };
+  return T;
+}
+
+/* ============================================================ start */
+buildForm(); refresh();
+if (location.search.includes("selftest")) {
+  S = example(); buildForm(); refresh();
+  const k = results(), out = { checks: checks(), key: k };
+  const pre = document.getElementById("selftest"); pre.style.display = "block"; pre.textContent = JSON.stringify(out);
+  if (location.search.includes("xlsx")) buildXlsx().then(wb => wb.xlsx.writeBuffer()).then(buf => {
+    let s = ""; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b)); pre.textContent += "\nXLSX:" + btoa(s); });
+}
+</script>
+</body>
+</html>
