@@ -1070,7 +1070,15 @@ document.getElementById("secA").addEventListener("click", e => {
 /* the timeline stays on top while scrolling: compact once stuck, and it can be hidden */
 document.getElementById("tlbox").addEventListener("click", e => { if (e.target.id !== "tlToggle") return;
   const b = document.getElementById("tlbox"); b.classList.toggle("min"); e.target.textContent = b.classList.contains("min") ? "Show timeline" : "Hide timeline"; });
-function markStuck() { document.getElementById("tlbox").classList.toggle("stuck", document.getElementById("tlsentinel").getBoundingClientRect().top < 0); }
+/* When the box sticks it becomes shorter. An invisible spacer (the sentinel) takes up the lost height at the same moment, so nothing
+   below moves: otherwise the browser's scroll anchoring shifts the page, the box unsticks, grows back, and the page jitters in place. */
+function markStuck() {
+  const box = document.getElementById("tlbox"), sen = document.getElementById("tlsentinel");
+  const want = sen.getBoundingClientRect().top < 0;
+  if (want === box.classList.contains("stuck")) return;
+  if (want) { const h0 = box.offsetHeight; box.classList.add("stuck"); sen.style.height = Math.max(0, h0 - box.offsetHeight) + "px"; }
+  else { box.classList.remove("stuck"); sen.style.height = "0px"; }
+}
 window.addEventListener("scroll", markStuck, { passive: true }); window.addEventListener("resize", markStuck);
 
 /* ============================================================ Case 3 example (self-test: biotech NPV 28.90, university 19.97) */
